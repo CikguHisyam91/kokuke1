@@ -3962,6 +3962,9 @@ var MODUL={
   tajukK:'nama',statusK:'',tapisK:'tahun',tarikhK:'tarikh',
   medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'nama',l:'NAMA KEJOHANAN',t:'text',wajib:1,full:1},{k:'tarikh',l:'TARIKH',t:'date'},{k:'tempat',l:'TEMPAT',t:'text'},
    {k:'anugerah',l:'ANUGERAH (OLAHRAGAWAN / OLAHRAGAWATI / ATLET TERBAIK)',t:'textarea',full:1},{k:'catatan',l:'CATATAN',t:'textarea',full:1}]},
+ sukantetapan:{sheet:'SUKAN TETAPAN',nama:'Sukan Tahunan · Tetapan Kejohanan',ikon:'fa-sliders',ket:'Tetapan kejohanan ikut tahun (jantina, katalog acara, had pendaftaran). Disimpan sebagai JSON.',
+  tajukK:'kunci',statusK:'',tapisK:'tahun',tarikhK:'',
+  medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'kunci',l:'KUNCI',t:'text',wajib:1},{k:'nilai',l:'NILAI',t:'textarea',full:1}]},
  sukanacara:{sheet:'SUKAN ACARA',nama:'Sukan Tahunan · Acara',ikon:'fa-person-running',ket:'Senarai acara kejohanan olahraga ikut tahun.',
   tajukK:'acara',statusK:'',tapisK:'tahun',tarikhK:'',
   medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'acara',l:'ACARA',t:'text',wajib:1},{k:'kelas',l:'KELAS / KATEGORI',t:'text',nota:'Cth. T4, T5 (L), PRA (P). Murid Tahun 4 sahaja dipaparkan semasa pendaftaran jika diisi T4.'},
@@ -5277,15 +5280,15 @@ function paparSukan(){
   h+='<div class="bx rs-sek" style="margin-bottom:16px;"><div class="bx-h" style="flex-wrap:wrap;gap:8px;"><div><h6 style="margin:0;">'+esc(kej&&kej.nama||'KEJOHANAN OLAHRAGA TAHUNAN '+_sk.thn)+'</h6>'
    +'<small style="color:var(--sub);font-weight:800;letter-spacing:.06em;">'+esc([kej&&kej.tarikh?fmtTgl(kej.tarikh):'',kej&&kej.tempat||''].filter(Boolean).join(' · ')||'Tarikh & tempat belum diisi')+' · '+A.length+' acara</small></div>'
    +'<button class="mini" onclick="bukaBorang(\'sukankej\','+(kej?'\''+kej.id+'\'':'null')+',{tahun:\''+_sk.thn+'\'})"><i class="fa-solid fa-pen me-1"></i>Maklumat kejohanan</button></div>'
-   +'<div class="seg" style="flex-wrap:wrap;margin-top:10px;">'+[['mata','Papan mata'],['acara','Acara'],['daftar','Pendaftaran'],['keputusan','Keputusan'],['rekod','Rekod'],['rujukan','Rujukan '+(+_sk.thn-1)]].map(function(x){return '<button type="button" class="'+(_sk.tab===x[0]?'on':'')+'" onclick="_sk.tab=\''+x[0]+'\';paparSukan()">'+x[1]+'</button>';}).join('')+'</div></div>';
-  if(!A.length&&_sk.tab!=='rekod'&&_sk.tab!=='rujukan'){
+   +'<div class="seg" style="flex-wrap:wrap;margin-top:10px;">'+[['tetapan','⚙️ Tetapan'],['mata','Papan mata'],['acara','Acara'],['daftar','Pendaftaran'],['keputusan','Keputusan'],['rekod','Rekod'],['rujukan','Rujukan '+(+_sk.thn-1)]].map(function(x){return '<button type="button" class="'+(_sk.tab===x[0]?'on':'')+'" onclick="_sk.tab=\''+x[0]+'\';paparSukan()">'+x[1]+'</button>';}).join('')+'</div></div>';
+  if(!A.length&&_sk.tab!=='rekod'&&_sk.tab!=='rujukan'&&_sk.tab!=='tetapan'){
     var lepas=skTahunAda().filter(function(t){return t!==_sk.thn&&skAcara(t).length;})[0];
     h+='<div class="bx kosong-box"><i class="fa-solid fa-flag-checkered"></i>Belum ada acara untuk '+esc(_sk.thn)+'.<div class="pk-row" style="justify-content:center;margin-top:14px;">'
      +(lepas?'<button class="btn btn-info" onclick="skSalinAcara(\''+lepas+'\')"><i class="fa-solid fa-copy me-1"></i>Salin acara dari '+lepas+'</button>':'')
      +'<button class="btn btn-secondary" onclick="skSalinAcara(\'\')"><i class="fa-solid fa-list me-1"></i>Guna senarai acara standard ('+SUK_ACARA_STANDARD.length+')</button></div></div>';
     z.innerHTML=h;return;
   }
-  h+=({mata:skTabMata,acara:skTabAcara,daftar:skTabDaftar,keputusan:skTabKeputusan,rekod:skTabRekod,rujukan:skTabRujukan}[_sk.tab]||skTabMata)(A,kej);
+  h+=({tetapan:skTabTetapan,mata:skTabMata,acara:skTabAcara,daftar:skTabDaftar,keputusan:skTabKeputusan,rekod:skTabRekod,rujukan:skTabRujukan}[_sk.tab]||skTabMata)(A,kej);
   var foc=document.activeElement&&document.activeElement.id==='sk-q';
   z.innerHTML=h;
   if(foc){var q=document.getElementById('sk-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
@@ -5304,6 +5307,98 @@ function skTabMata(A,kej){
   if(calon.length)h+='<div class="banner" style="margin-top:16px;"><i class="fa-solid fa-star me-1"></i>'+calon.length+' calon rekod baru menunggu pengesahan. Buka tab <b>Rekod</b>.</div>';
   if(kej&&kej.anugerah)h+='<div class="bx rs-sek" style="margin-top:16px;"><h6>Anugerah</h6><div style="white-space:pre-line;font-weight:800;font-size:12px;letter-spacing:.04em;">'+esc(kej.anugerah)+'</div></div>';
   return h;
+}
+// ===================== FASA 1: TETAPAN KEJOHANAN =====================
+// Katalog acara: setiap acara = {id,n(nama),j(jenis paparan),k:[kelas],b(peserta/rumah),m(INDIVIDU|KUMPULAN|LAIN),on}
+var SKT_JENIS=['BALAPAN','PADANG','BERGANTI-GANTI','SUKANEKA','TARIK TALI','LAIN-LAIN'];
+var SKT_KELAS=[['PRA','PRA'],['T1','L7'],['T2','L8'],['T3','L9'],['T4','L10'],['T5','L11'],['T6','L12'],['TERBUKA','TERBUKA']];
+var SKT_LALAI=function(){var i=0,a=function(n,j,k,b,m,on){return {id:'k'+(++i),n:n,j:j,k:k,b:b,m:m,on:on};},T3=['T1','T2','T3'],T6=['T4','T5','T6'];
+  return {jantina:{L:true,P:false},had:{ind:3,kum:3,simpanan:1},katalog:[
+   a('50M','BALAPAN',['PRA','T1','T2'],2,'INDIVIDU',true),a('80M','BALAPAN',['T3'],2,'INDIVIDU',true),a('100M','BALAPAN',T6,2,'INDIVIDU',true),a('200M','BALAPAN',T6,2,'INDIVIDU',true),
+   a('400M','BALAPAN',T6,2,'INDIVIDU',false),a('80M LARI BERPAGAR','BALAPAN',['T5','T6'],2,'INDIVIDU',false),
+   a('LOMPAT JAUH','PADANG',T6,2,'INDIVIDU',true),a('LOMPAT TINGGI','PADANG',T6,2,'INDIVIDU',true),a('LONTAR PELURU','PADANG',T6,2,'INDIVIDU',true),
+   a('LONTAR BOLA ROUNDERS','PADANG',T3,2,'INDIVIDU',false),a('REJAM LEMBING','PADANG',T6,2,'INDIVIDU',false),a('LEMPAR CAKERA','PADANG',T6,2,'INDIVIDU',false),
+   a('4X25M','BERGANTI-GANTI',['PRA'],4,'KUMPULAN',true),a('4X50M','BERGANTI-GANTI',T3,4,'KUMPULAN',true),a('4X100M','BERGANTI-GANTI',T6,4,'KUMPULAN',true),a('4X200M','BERGANTI-GANTI',T6,4,'KUMPULAN',true),
+   a('SUKANEKA','SUKANEKA',['PRA','T1','T2','T3'],15,'KUMPULAN',true),a('TARIK TALI','TARIK TALI',['TERBUKA'],15,'KUMPULAN',true),
+   a('RUMAH TERCANTIK','LAIN-LAIN',['TERBUKA'],1,'LAIN',true),a('PERBARISAN','LAIN-LAIN',['TERBUKA'],1,'LAIN',true)]};};
+var _skT=null,_skTthn='',_skTubah=false;
+function sktRekod(thn){return (dr.sukantetapan||[]).filter(function(o){return o.tahun===thn&&o.kunci==='TETAPAN';})[0]||null;}
+function sktBaca(thn){var r=sktRekod(thn);if(r){try{var o=JSON.parse(r.nilai);if(o&&o.katalog)return o;}catch(e){}}
+  var lepas=(dr.sukantetapan||[]).filter(function(o){return o.kunci==='TETAPAN'&&+o.tahun<+thn;}).sort(function(a,b){return b.tahun-a.tahun;})[0];
+  if(lepas){try{return JSON.parse(lepas.nilai);}catch(e){}}return SKT_LALAI();}
+function sktSedia(){if(!_skT||_skTthn!==_sk.thn){_skT=sktBaca(_sk.thn);_skTthn=_sk.thn;_skTubah=false;}return _skT;}
+function sktLabel(k){var x=SKT_KELAS.filter(function(c){return c[0]===k;})[0];return x?x[1]:k;}
+// kategori yang dijana bagi satu acara katalog, ikut jantina aktif
+function sktKategori(c,T){var out=[];(c.k||[]).forEach(function(k){if(k==='TERBUKA'){out.push('TERBUKA');return;}
+  if(T.jantina.L&&T.jantina.P){out.push(k+' (L)');out.push(k+' (P)');}else if(T.jantina.P)out.push(k+' (P)');else out.push(k);});return out;}
+function sktJana(T){var o=[];T.katalog.forEach(function(c){if(!c.on)return;sktKategori(c,T).forEach(function(k){o.push([c.n,k,c.m]);});});return o;}
+function sktCari(acara){var T=sktBaca(_sk.thn),n=String(acara||'').toUpperCase().replace(/\s+/g,'');return T.katalog.filter(function(c){return c.n.toUpperCase().replace(/\s+/g,'')===n;})[0]||null;}
+function skTabTetapan(A){
+  var T=sktSedia(),boleh=!document.body.classList.contains('peranan-js');
+  var h='<div class="bx rs-sek" style="margin-bottom:16px;"><div class="bx-h"><h6>Tetapan Kejohanan '+esc(_sk.thn)+'</h6>'+(_skTubah?'<span style="font-size:11px;font-weight:900;color:#d97706;">BELUM DISIMPAN</span>':(sktRekod(_sk.thn)?'<span style="font-size:11px;font-weight:900;color:#1f9d55;">✓ DISIMPAN</span>':'<span style="font-size:11px;font-weight:900;color:var(--sub);">TETAPAN LALAI</span>'))+'</div>'
+   +'<h6 style="margin-top:6px;">Jantina yang bertanding</h6><div class="pk-row">'+[['L','Lelaki'],['P','Perempuan']].map(function(x){return '<label class="pk-chip" style="'+(T.jantina[x[0]]?'border-color:var(--c1);':'')+'"><input type="checkbox" '+(T.jantina[x[0]]?'checked':'')+(boleh?'':' disabled')+' onchange="_skT.jantina.'+x[0]+'=this.checked;_skTubah=true;paparSukan()"> '+x[1]+'</label>';}).join('')
+   +'<span style="font-size:11px;font-weight:800;color:var(--sub);">Kategori umur: L7–L12 = Tahun 1–6. Perempuan OFF secara lalai.</span></div>'
+   +'<h6 style="margin-top:14px;">Had pendaftaran</h6><div class="pk-row" style="align-items:center;">'
+   +[['ind','Acara individu / atlet'],['kum','Acara kumpulan / atlet'],['simpanan','Simpanan berganti-ganti / pasukan']].map(function(x){return '<label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;">'+x[1]+' <input type="number" min="0" max="20" class="form-control" style="width:72px;" value="'+(+T.had[x[0]]||0)+'"'+(boleh?'':' disabled')+' onchange="_skT.had.'+x[0]+'=Math.max(0,+this.value||0);_skTubah=true;paparSukan()"></label>';}).join('')+'</div></div>';
+  // katalog ikut jenis
+  SKT_JENIS.forEach(function(j){
+    var L=T.katalog.map(function(c,i){return [c,i];}).filter(function(x){return x[0].j===j;});if(!L.length)return;
+    h+='<div class="bx rs-sek" style="margin-bottom:12px;"><div class="bx-h"><h6>Acara '+esc(j.toLowerCase())+'</h6><span style="font-size:11px;font-weight:900;color:var(--sub);">'+L.filter(function(x){return x[0].on;}).length+' / '+L.length+' dipilih</span></div>'
+     +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;">'+L.map(function(x){var c=x[0],i=x[1];
+       return '<div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;'+(c.on?'':'opacity:.55;')+'"><input type="checkbox" id="skt-'+i+'" '+(c.on?'checked':'')+(boleh?'':' disabled')+' onchange="_skT.katalog['+i+'].on=this.checked;_skTubah=true;paparSukan()" style="width:18px;height:18px;">'
+        +'<label for="skt-'+i+'" style="flex:1;min-width:0;cursor:pointer;"><b style="font-size:12.5px;">'+esc(c.n)+'</b><br><small style="font-size:10.5px;font-weight:800;color:var(--sub);">'+c.k.map(sktLabel).join(' · ')+' · '+c.b+' org/rumah · '+({INDIVIDU:'Individu 5-3-2-1',KUMPULAN:'Kumpulan 10-7-5-3',LAIN:'Lain-lain'}[c.m]||c.m)+'</small></label>'
+        +(boleh?'<button class="mini" onclick="sktBorang('+i+')" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button>':'')+'</div>';}).join('')+'</div></div>';
+  });
+  var J=sktJana(T),ada={};A.forEach(function(a){ada[skKunci(a.acara,a.kelas)]=1;});var baru=J.filter(function(x){return !ada[skKunci(x[0],x[1])];});
+  h+='<div class="bx rs-sek"><h6>Acara kejohanan semasa</h6><p style="font-size:12px;font-weight:800;margin:0 0 8px;">Acara ditick × kategori aktif = <b>'+J.length+' acara</b>. Sudah dalam senarai acara '+esc(_sk.thn)+': '+(J.length-baru.length)+' · belum: <b style="color:'+(baru.length?'#d97706':'#1f9d55')+';">'+baru.length+'</b></p>'
+   +(boleh?'<div class="pk-row"><button class="btn btn-info" onclick="sktBorang(-1)"><i class="fa-solid fa-plus me-1"></i>Tambah acara</button><button class="btn btn-danger" onclick="sktSimpan()"><i class="fa-solid fa-floppy-disk me-1"></i>Simpan tetapan</button>'
+     +'<button class="btn btn-secondary" onclick="sktJanaAcara()"'+(baru.length?'':' disabled')+'><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Jana '+baru.length+' acara ke senarai</button>'+(sktRekod(_sk.thn)||_skTubah?'':'')+'</div>':'')
+   +'<p style="margin:8px 0 0;font-size:10.5px;font-weight:800;color:var(--sub);">Acara yang tidak ditick tidak dipadam — tick semula bila perlu. Jana hanya menambah acara yang belum ada; acara sedia ada (dan pendaftarannya) tidak disentuh.</p></div>';
+  return h;
+}
+function sktBorang(i){
+  var T=_skT,c=i>=0?T.katalog[i]:{n:'',j:'SUKANEKA',k:['T1'],b:15,m:'KUMPULAN',on:true},el=pastiModal('mod-skt');el._kunci=true;el.firstChild.style.width='min(560px,100%)';
+  el.firstChild.innerHTML='<h5 style="margin:0 0 12px;">'+(i>=0?'Ubah acara':'Tambah acara')+'</h5>'
+   +'<label class="small fw-bold">NAMA ACARA</label><input id="skt-n" class="form-control mb-2" value="'+esc(c.n)+'" placeholder="cth. SUKANEKA BAWA BOLA">'
+   +'<div class="pk-row"><div style="flex:1 1 160px;"><label class="small fw-bold">JENIS</label><select id="skt-j" class="form-select">'+SKT_JENIS.map(function(j){return '<option'+(j===c.j?' selected':'')+'>'+j+'</option>';}).join('')+'</select></div>'
+   +'<div style="flex:1 1 160px;"><label class="small fw-bold">PENGIRAAN MATA</label><select id="skt-m" class="form-select">'+[['INDIVIDU','Individu 5-3-2-1'],['KUMPULAN','Kumpulan 10-7-5-3'],['LAIN','Lain-lain (tanpa pingat)']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c.m?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'
+   +'<div style="flex:0 1 140px;"><label class="small fw-bold">PESERTA / RUMAH</label><input id="skt-b" type="number" min="1" class="form-control" value="'+c.b+'"></div></div>'
+   +'<label class="small fw-bold mt-2">KATEGORI (TAHUN / UMUR)</label><div class="pk-row">'+SKT_KELAS.map(function(x){return '<label class="pk-chip"><input type="checkbox" class="skt-k" value="'+x[0]+'"'+(c.k.indexOf(x[0])>=0?' checked':'')+'> '+x[1]+(x[0].charAt(0)==='T'&&x[0]!=='TERBUKA'?' <small style="color:var(--sub);">THN '+x[0].slice(1)+'</small>':'')+'</label>';}).join('')+'</div>'
+   +'<p style="font-size:10.5px;font-weight:800;color:var(--sub);margin:6px 0 0;">TERBUKA = satu acara tanpa had umur (cth. tarik tali). Peserta/rumah boleh 15 atau lebih untuk sukaneka & tarik tali.</p>'
+   +'<div class="pk-row" style="margin-top:14px;"><button class="btn btn-danger" onclick="sktSimpanItem('+i+')">Simpan</button><button class="btn btn-secondary" onclick="document.getElementById(\'mod-skt\').classList.remove(\'show\')">Batal</button>'
+   +(i>=0?'<button class="btn btn-outline-danger ms-auto" onclick="if(confirm(\'Buang acara ini daripada katalog?\')){_skT.katalog.splice('+i+',1);_skTubah=true;document.getElementById(\'mod-skt\').classList.remove(\'show\');paparSukan();}"><i class="fa-solid fa-trash"></i></button>':'')+'</div>';
+  el.classList.add('show');
+}
+function sktSimpanItem(i){
+  var n=document.getElementById('skt-n').value.trim().toUpperCase(),k=Array.prototype.map.call(document.querySelectorAll('.skt-k:checked'),function(x){return x.value;});
+  if(!n)return alert('Isi nama acara.');if(!k.length)return alert('Pilih sekurang-kurangnya satu kategori.');
+  var o={n:n,j:document.getElementById('skt-j').value,m:document.getElementById('skt-m').value,b:Math.max(1,+document.getElementById('skt-b').value||1),k:k};
+  if(i>=0)Object.assign(_skT.katalog[i],o);else{o.id='k'+Date.now().toString(36);o.on=true;_skT.katalog.push(o);}
+  _skTubah=true;document.getElementById('mod-skt').classList.remove('show');paparSukan();
+}
+function sktSimpan(ok){
+  var r=sktRekod(_sk.thn);
+  simpanRekod('sukantetapan',{id:r?r.id:idBaru(),tahun:_sk.thn,kunci:'TETAPAN',nilai:JSON.stringify(_skT)},function(){_skTubah=false;toast('✅ Tetapan kejohanan disimpan.','ok');if(ok)ok();else paparSukan();});
+}
+function sktJanaAcara(){
+  var A=skAcara(_sk.thn),ada={};A.forEach(function(a){ada[skKunci(a.acara,a.kelas)]=1;});
+  var baru=sktJana(_skT).filter(function(x){return !ada[skKunci(x[0],x[1])];});if(!baru.length)return;
+  if(!confirm('Tambah '+baru.length+' acara ke senarai acara '+_sk.thn+'?'))return;
+  var mula=A.length;
+  var jana=function(){skPukal('sukanacara',baru.map(function(x,i){return {tahun:_sk.thn,acara:x[0],kelas:x[1],jenis:x[2],urutan:String(mula+i+1)};}),function(){toast('✅ '+baru.length+' acara dijana.','ok');paparSukan();});};
+  if(_skTubah||!sktRekod(_sk.thn))sktSimpan(jana);else jana();
+}
+// semakan had semasa pendaftaran (Fasa 1)
+function sktSemakHad(a,rumah,L){
+  var T=sktBaca(_sk.thn),c=sktCari(a.acara),msg=[];
+  var Pa=dr.sukanpeserta.filter(function(p){return p.acaraId===a.id&&skRumahSah(p.rumah)===skRumahSah(rumah);});
+  if(c){var max=c.b+(c.j==='BERGANTI-GANTI'?(+T.had.simpanan||0):0);if(Pa.length+L.length>max)msg.push(esc(skNamaAcara(a))+': had '+max+' peserta bagi '+rumah+(c.j==='BERGANTI-GANTI'?' (termasuk '+T.had.simpanan+' simpanan)':'')+' — sudah '+Pa.length+', cuba tambah '+L.length+'.');}
+  if(a.jenis==='INDIVIDU'||a.jenis==='KUMPULAN'){
+    var hd=a.jenis==='INDIVIDU'?+T.had.ind:+T.had.kum;
+    if(hd>0)L.forEach(function(m){var n=dr.sukanpeserta.filter(function(p){if(p.tahun!==_sk.thn||p.nama.toUpperCase()!==m.nama.toUpperCase())return false;var x=dr.sukanacara.filter(function(q){return q.id===p.acaraId;})[0];return x&&x.jenis===a.jenis;}).length;
+      if(n>=hd)msg.push(m.nama+' sudah '+n+' acara '+a.jenis.toLowerCase()+' (had '+hd+').');});
+  }
+  return msg;
 }
 function skTabAcara(A){
   var h='<div class="bx rs-sek"><div class="bx-h"><h6>Senarai acara '+esc(_sk.thn)+' ('+A.length+')</h6><button class="mini" onclick="bukaBorang(\'sukanacara\',null,{tahun:\''+_sk.thn+'\',jenis:\'INDIVIDU\',urutan:\''+(A.length+1)+'\'})"><i class="fa-solid fa-plus me-1"></i>Tambah acara</button></div>'
@@ -5352,6 +5447,8 @@ function skDaftar(){
   var L=Array.prototype.map.call(document.querySelectorAll('.sk-cb:checked'),function(c){return {nama:c.value,kelas:c.getAttribute('data-k')};});
   var luar=document.getElementById('sk-luar').value.trim().toUpperCase();if(luar)L.push({nama:luar,kelas:''});
   if(!L.length)return alert('Tick sekurang-kurangnya seorang murid, atau taip nama.');
+  var had=sktSemakHad(a,_sk.daftarRumah,L);
+  if(had.length&&!confirm('Melebihi had pendaftaran:\n\n• '+had.join('\n• ').replace(/&amp;/g,'&')+'\n\nTekan OK untuk daftar juga (contoh: kebenaran khas), atau Cancel untuk batal.'))return;
   skPukal('sukanpeserta',L.map(function(m){return {tahun:_sk.thn,acaraId:a.id,acara:skNamaAcara(a),rumah:_sk.daftarRumah,nama:m.nama,kelas:m.kelas};}),function(){toast('✅ '+L.length+' peserta didaftar.','ok');paparSukan();});
 }
 function skPadamPeserta(id){skSiri([{mk:'sukanpeserta',padam:id}],function(){paparSukan();});}
