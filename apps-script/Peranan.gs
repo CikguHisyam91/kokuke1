@@ -14,15 +14,21 @@ var PERANAN_FUNGSI = ['dapatkanDataSistem', 'dapatkanRekodModul', 'simpanRekodMo
 // fungsi tulis rekod hanya untuk sheet Sukan Tahunan ("KOKO - SUKAN ...")
 var PERANAN_TULIS = ['simpanRekodModul', 'simpanRekodModulPukal', 'padamRekodModul'];
 
+// Script Properties dibaca SEKALI setiap permintaan (lebih pantas daripada getProperty berulang kali)
+var _PROPS_PERANAN = null;
+function _propsPeranan() {
+  if (!_PROPS_PERANAN) _PROPS_PERANAN = PropertiesService.getScriptProperties().getProperties();
+  return _PROPS_PERANAN;
+}
 function _pwPeranan(k) {
-  return PropertiesService.getScriptProperties().getProperty('PW_' + k) || PERANAN_LALAI[k];
+  return _propsPeranan()['PW_' + k] || PERANAN_LALAI[k];
 }
 
 // token → 'pk' | 'su' | 'js' | ''
 function perananToken(token) {
   token = String(token || '');
   if (!token) return '';
-  if (token === kataLaluanSemasa()) return 'pk';
+  if (token === (_propsPeranan()['SISTEM_KATA_LAUAN'] || kataLaluanSemasa())) return 'pk';
   if (token === _pwPeranan('SU')) return 'su';
   if (token === _pwPeranan('JS')) return 'js';
   var R = rumahSukan();
@@ -32,13 +38,18 @@ function perananToken(token) {
 
 // ---------- KETUA RUMAH SUKAN (Fasa 5) ----------
 // Peranan 'kr:CAMERON' dsb. Kata laluan dalam Script Properties PW_KR_<RUMAH>; lalai = nama rumah huruf kecil + 'ke1'.
+// senarai rumah disimpan dalam cache 6 jam supaya sheet tidak dibaca pada setiap permintaan
 function rumahSukan() {
+  var c = CacheService.getScriptCache(), simpan = c.get('RUMAH_SUKAN');
+  if (simpan) { try { return JSON.parse(simpan); } catch (e) {} }
   var sh = getSS().getSheetByName('DATA MASTER - RUJUKAN') || getSS().getSheetByName('RUJUKAN'), out = [];
   if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { var x = String(r[0] || '').trim().toUpperCase(); if (x && out.indexOf(x) < 0) out.push(x); });
-  return out.length ? out : ['CAMERON', 'STAINER', 'FREEMAN', 'STEVEN'];
+  if (!out.length) out = ['CAMERON', 'STAINER', 'FREEMAN', 'STEVEN'];
+  c.put('RUMAH_SUKAN', JSON.stringify(out), 21600);
+  return out;
 }
 function _pwRumah(r) {
-  return PropertiesService.getScriptProperties().getProperty('PW_KR_' + r) || (String(r).toLowerCase().replace(/\s+/g, '') + 'ke1');
+  return _propsPeranan()['PW_KR_' + r] || (String(r).toLowerCase().replace(/\s+/g, '') + 'ke1');
 }
 // Ketua Rumah hanya boleh menulis pendaftaran rumahnya sendiri (SUKAN PESERTA) dan kehadiran (SUKAN HADIR)
 function _krBoleh(rumah, fn, args) {
@@ -71,6 +82,7 @@ function simpanKataLaluanRumah(senarai) {
       guna[pw] = 1; baru['PW_KR_' + r] = pw;
     }
     PropertiesService.getScriptProperties().setProperties(baru);
+    _PROPS_PERANAN = null;
     return { success: true };
   } catch (e) { return { success: false, error: e.toString() }; }
 }
@@ -94,6 +106,8 @@ function tapisPeranan(peranan, fn, hasil) {
     Object.keys(hasil.modul).forEach(function (k) { if (/^SUKAN /i.test(k) || k === 'TAKWIM') m[k] = hasil.modul[k]; });
     hasil.modul = m;
   }
+  // SU / JS / Ketua Rumah tidak perlukan kehadiran, pencapaian, arkib & jawatankuasa — data lebih kecil, lebih pantas
+  if (fn === 'dapatkanDataSistem' && hasil.success) { hasil.kehadiran = []; hasil.pencapaian = []; hasil.arkib = []; hasil.jawatankuasa = []; }
   if (fn === 'dapatkanPortal') return { success: hasil.success, takwim: hasil.takwim || [], cuti: hasil.cuti || [], guru: [], jk: [] };
   return hasil;
 }
