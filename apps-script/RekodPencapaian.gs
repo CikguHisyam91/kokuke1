@@ -51,7 +51,9 @@ function doGet(e) {
       var cn = h.indexOf('NAMA MURID') >= 0 ? h.indexOf('NAMA MURID') : 3, ct = h.indexOf('TAHUN') >= 0 ? h.indexOf('TAHUN') : 1, ck = h.indexOf('KELAS') >= 0 ? h.indexOf('KELAS') : 2;
       for (var i = 1; i < d.length; i++) { var n = _rS(d[i][cn]); if (n) out.push([n, _rS(d[i][ct]), _rS(d[i][ck])]); }
     }
-    return _rJ({ success: true, sekolah: 'SK KING EDWARD VII (1) TAIPING', murid: out });
+    var gs = ss.getSheetByName('DATA MASTER - GURU'), guru = [];
+    if (gs && gs.getLastRow() > 1) gs.getRange(2, 1, gs.getLastRow() - 1, 1).getValues().forEach(function (r) { var n = _rS(r[0]).toUpperCase(); if (n && guru.indexOf(n) < 0) guru.push(n); });
+    return _rJ({ success: true, sekolah: 'SK KING EDWARD VII (1) TAIPING', murid: out, guru: guru.sort() });
   } catch (x) { return _rJ({ success: false, error: 'Sistem belum sedia: ' + x.message }); }
 }
 
