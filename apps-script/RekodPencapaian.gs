@@ -61,6 +61,7 @@ function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents || '{}'), ss = _rDB(), tz = _rTz(ss);
     if (req.tindakan === 'senarai') return _rJ(_rSenarai(ss, tz, req.rekod || []));
+    if (req.tindakan === 'arkib') return _rJ(_rArkib(ss, tz));
     var cache = CacheService.getScriptCache(), n = +(cache.get('rp_jam') || 0);
     if (n >= 60) return _rJ({ success: false, error: 'Terlalu banyak penghantaran dalam masa sejam. Cuba lagi sebentar.' });
     if (!lock.tryLock(30000)) return _rJ({ success: false, error: 'Sistem sibuk. Cuba lagi sebentar.' });
@@ -153,4 +154,20 @@ function _rEdit(ss, tz, req) {
   var t = _rTulis(ss, tz, v.d, v.m, link);
   j.sh.getRange(j.baris, 3, 1, 6).setValues([[new Date(), "'" + t.tarikh, v.d.pertandingan, v.d.pencapaian, v.d.guru, v.m.length]]);
   return { success: true, id: req.id, tarikh: t.tarikh, mata: t.mata, urls: link ? link.split(' | ') : [] };
+}
+
+// ---------- ARKIB: semua rekod pencapaian (dikumpul ikut tarikh + pertandingan + pencapaian) ----------
+function _rArkib(ss, tz) {
+  var sh = ss.getSheetByName('DATA MASTER - PENCAPAIAN'), d = sh ? sh.getDataRange().getValues() : [], g = {}, susun = [];
+  for (var i = 1; i < d.length; i++) {
+    var n = _rS(d[i][1]); if (!n) continue;
+    var tg = _rTgl(d[i][0], tz), k = tg + '|' + _rS(d[i][4]).toUpperCase() + '|' + _rS(d[i][5]).toUpperCase();
+    if (!g[k]) { g[k] = { tarikh: tg, kategori: _rS(d[i][2]), peringkat: _rS(d[i][3]), pertandingan: _rS(d[i][4]), pencapaian: _rS(d[i][5]), mata: d[i][6], link: _rS(d[i][7]), guru: _rS(d[i][8]), jenis: _rS(d[i][9]), murid: [], id: '' }; susun.push(k); }
+    g[k].murid.push(n); if (!g[k].link) g[k].link = _rS(d[i][7]);
+  }
+  var j = ss.getSheetByName('KOKO - REKOD GURU');
+  if (j) j.getDataRange().getValues().slice(1).forEach(function (r) { var k = _rTgl(r[3], tz) + '|' + _rS(r[4]).toUpperCase() + '|' + _rS(r[5]).toUpperCase(); if (g[k]) g[k].id = String(r[0]); });
+  var ms = function (t) { var m = String(t).match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + m[2] + m[1] : '0'; };
+  var out = susun.map(function (k) { return g[k]; }).sort(function (a, b) { return ms(b.tarikh) < ms(a.tarikh) ? -1 : ms(b.tarikh) > ms(a.tarikh) ? 1 : 0; });
+  return { success: true, rekod: out.slice(0, 1500) };
 }
