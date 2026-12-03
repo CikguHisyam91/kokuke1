@@ -1056,6 +1056,7 @@ body.terhad .tb-brand{pointer-events:none;}
 </div>
 
 <!-- MODUL GENERIK (Takwim, Mesyuarat, Surat, Unit, Program, Kewangan, Kursus, Aset, Rujukan) -->
+<div id="view-supage" class="view-section"><div id="supage-zone"></div></div>
 <div id="view-modul" class="view-section">
   <div id="mod-zone"></div>
 </div>
@@ -1226,6 +1227,7 @@ function tukarMenu(id){
   document.querySelectorAll('.view-section').forEach(function(s){s.classList.remove('active');});
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.modal-overlay.show').forEach(function(m){m.classList.remove('show');});
+  if(id==='supage'){document.querySelectorAll('.view-section').forEach(function(x){x.classList.remove('active');});document.getElementById('view-supage').classList.add('active');document.getElementById('btn-back').classList.remove('d-none');window.scrollTo(0,0);_viewSemasa='supage';suPage();return;}
   if(mod||id==='home'||id==='sop'||id==='tugas'||id==='laporan'||id==='kat'||id==='transisi'||id==='simpanan'||id==='sukantahunan'||id==='jkguru'){
     document.getElementById('btn-back').classList[v==='home'?'add':'remove']('d-none');
     window.scrollTo(0,0);_viewSemasa=v;
@@ -1280,7 +1282,7 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 // ===== PERANAN TERHAD (SU Sukan / JK Statistik): modul Sukan Tahunan sahaja =====
 var PERANAN_NAMA={su:'SU SUKAN',js:'JK STATISTIK'};
-var PERANAN_BOLEH={su:['home','sukantahunan','kat-rumah','m-sufail'],js:['sukantahunan'],kr:['sukantahunan']};
+var PERANAN_BOLEH={su:['home','sukantahunan','kat-rumah','m-sufail','m-sukanluar','m-sukanlatihan','m-sukanprogram','m-sukaninventori','m-sukanpinjam','supage'],js:['sukantahunan'],kr:['sukantahunan']};
 function perananKunci(){var r=window.kokoPeranan?kokoPeranan():'pk';return r.indexOf('kr:')===0?'kr':r;}
 function rumahKR(){var r=window.kokoPeranan?kokoPeranan():'';return r.indexOf('kr:')===0?r.slice(3):'';}
 function modTerhad(){
@@ -1294,13 +1296,70 @@ function modTerhad(){
 // ---------- LAMAN UTAMA SU SUKAN ----------
 var SU_MENU=[
   ['sukantahunan','Kejohanan Sukan Tahunan','fa-medal','#c41230','Acara, peserta, keputusan, markah'],
+  ['supage:unit','Sukan & Permainan','fa-futbol','#16a34a','6 unit: ahli, guru, kehadiran'],
+  ['m-sukanluar','Pertandingan Luar','fa-trophy','#d97706','MSSD · MSSPK · MSSM · jemputan'],
+  ['m-sukanlatihan','Jadual Latihan','fa-stopwatch-20','#0891b2','Latihan pasukan sekolah'],
+  ['supage:capai','Pencapaian Sukan','fa-ranking-star','#b45309','Daerah hingga antarabangsa'],
+  ['supage:takwim','Takwim Sukan','fa-calendar-days','#2f6fb3','Aktiviti sukan sahaja'],
+  ['m-sukanprogram','Merentas Desa & HSN','fa-person-hiking','#65a30d','Program sukan sekolah'],
   ['kat-rumah','Rumah Sukan','fa-house-flag','#2563eb','Ahli 4 rumah sukan'],
   ['m-sufail','Minit Mesyuarat','fa-file-signature','#7c3aed','Fail & pautan minit'],
   ['m-sufail','Kertas Kerja','fa-folder-open','#1f9d55','Kertas kerja & dokumen program'],
+  ['m-sukaninventori','Inventori Peralatan','fa-boxes-stacked','#64748b','Senarai & keadaan peralatan'],
+  ['m-sukanpinjam','Pinjaman Peralatan','fa-hand-holding','#475569','Rekod pinjam & pulang'],
   ['pwrumah','Kata Laluan Ketua Rumah','fa-key','#d97706','Tetapkan & lihat kata laluan']];
 function suPantas(z){
-  z.innerHTML=SU_MENU.map(function(q,i){var f=i===2?'MINIT MESYUARAT':i===3?'KERTAS KERJA':'';return '<button type="button" class="qk" onclick="'+(q[0]==='pwrumah'?'paparPwRumah()':f?'suFail(\''+f+'\')':'tukarMenu(\''+q[0]+'\')')+'"><i class="fa-solid '+q[2]+'" style="color:'+q[3]+';"></i><b>'+esc(q[1])+'</b><small>'+esc(q[4])+'</small></button>';}).join('');
+  z.innerHTML=SU_MENU.map(function(q,i){var f=i===2?'MINIT MESYUARAT':i===3?'KERTAS KERJA':'';var mf=q[1]==='Minit Mesyuarat'?'MINIT MESYUARAT':q[1]==='Kertas Kerja'?'KERTAS KERJA':'';f=mf;
+    return '<button type="button" class="qk" onclick="'+(q[0]==='pwrumah'?'paparPwRumah()':q[0].indexOf('supage:')===0?'suBuka(\''+q[0].slice(7)+'\')':f?'suFail(\''+f+'\')':'tukarMenu(\''+q[0]+'\')')+'"><i class="fa-solid '+q[2]+'" style="color:'+q[3]+';"></i><b>'+esc(q[1])+'</b><small>'+esc(q[4])+'</small></button>';}).join('');
   suRumah();
+}
+// ---------- HALAMAN SU: Sukan & Permainan · Pencapaian Sukan · Takwim Sukan ----------
+var _suP={mode:'unit',unit:''};
+function suBuka(m){_suP.mode=m;_suP.unit='';tukarMenu('supage');}
+var SU_TAJUK={unit:['Sukan & Permainan','fa-futbol'],capai:['Pencapaian Sukan','fa-ranking-star'],takwim:['Takwim Sukan','fa-calendar-days']};
+function suPage(){
+  var z=document.getElementById('supage-zone');if(!z)return;var t=SU_TAJUK[_suP.mode]||SU_TAJUK.unit;
+  var h='<div class="bx rs-sek" style="margin-bottom:16px;"><div class="bx-h"><h6><i class="fa-solid '+t[1]+' me-2"></i>'+t[0]+'</h6><div class="seg">'+Object.keys(SU_TAJUK).map(function(k){return '<button type="button" class="'+(k===_suP.mode?'on':'')+'" onclick="_suP.mode=\''+k+'\';_suP.unit=\'\';suPage()">'+SU_TAJUK[k][0]+'</button>';}).join('')+'</div></div></div>';
+  z.innerHTML=h+({unit:suUnit,capai:suCapai,takwim:suTakwim}[_suP.mode]||suUnit)();
+}
+function suUnit(){
+  var U=(dc.rujukan&&dc.rujukan.sukan||[]).filter(Boolean),M=dc.murid||[],K=dc.kehadiran||[],P=dc.pencapaian||[];
+  var info=function(u){return (dr.entiti||[]).filter(function(e){return sama(e.unit,u)&&/SUKAN/i.test(e.kategori);})[0]||{};};
+  if(_suP.unit){
+    var u=_suP.unit,L=M.filter(function(m){return sama(m.sukan,u);}).sort(function(a,b){return (a.tahun-b.tahun)||a.kelas.localeCompare(b.kelas)||a.nama.localeCompare(b.nama);}),e=info(u);
+    var kh=K.filter(function(l){return sama(l.namaUnit,u);}),ses={};kh.forEach(function(l){ses[l.tarikh+'|'+l.perjumpaanKe+'|'+l.tahunAliran]=1;});var hd=kh.filter(function(l){return /^hadir$/i.test(l.status);}).length;
+    var cp=P.filter(function(p){return String(p.pertandingan).toUpperCase().indexOf(String(u).toUpperCase())>=0;});
+    var jk=(dc.jawatankuasa||[]).filter(function(j){return sama(j.namaUnit,u);});
+    return '<div class="bx rs-sek"><div class="bx-h"><h6>'+esc(u)+'</h6><button class="mini" onclick="_suP.unit=\'\';suPage()"><i class="fa-solid fa-arrow-left me-1"></i>Semua unit</button></div>'
+     +'<div class="paj-top" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px;"><div><b>'+L.length+'</b><span>Ahli</span></div><div><b>'+Object.keys(ses).length+'</b><span>Perjumpaan</span></div><div><b>'+(kh.length?Math.round(hd/kh.length*100)+'%':'—')+'</b><span>Kehadiran</span></div><div><b>'+cp.length+'</b><span>Pencapaian</span></div></div>'
+     +'<p style="font-size:12px;font-weight:800;margin:0 0 10px;">Guru penasihat: '+esc(e.penasihat||'—')+(e.guruLain?' · '+esc(e.guruLain):'')+(e.jurulatih?'<br>Jurulatih: '+esc(e.jurulatih):'')+(e.jadual?'<br>Hari & masa: '+esc(e.jadual)+(e.tempat?' · '+esc(e.tempat):''):'')+'</p>'
+     +(jk.length?'<p style="font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 10px;">AJK: '+jk.map(function(j){return esc(j.jawatan)+' – '+esc(j.namaMurid);}).join(' · ')+'</p>':'')
+     +'<div style="max-height:46vh;overflow-y:auto;"><table class="rs-tbl"><thead><tr><th>Nama</th><th>Tahun</th><th>Kelas</th><th>Rumah</th></tr></thead><tbody>'+L.map(function(m){return '<tr><td>'+esc(m.nama)+'</td><td>'+esc(m.tahun)+'</td><td>'+esc(m.kelas)+'</td><td>'+esc(m.rumah)+'</td></tr>';}).join('')+'</tbody></table></div>'
+     +(cp.length?'<h6 style="margin-top:14px;">Pencapaian</h6>'+suJadualCapai(cp):'')+'</div>';
+  }
+  return '<div class="su-rumah">'+U.map(function(u){var n=M.filter(function(m){return sama(m.sukan,u);}).length,kh=K.filter(function(l){return sama(l.namaUnit,u);}),hd=kh.filter(function(l){return /^hadir$/i.test(l.status);}).length,e=info(u),lg='sukan-'+String(u).toLowerCase().replace(/\s+/g,'-');
+    return '<div class="su-r" role="button" tabindex="0" onclick="_suP.unit=\''+esc(u).replace(/'/g,"\\'")+'\';suPage()" onkeydown="if(event.key===\'Enter\')this.click()"><b style="font-size:15px;">'+esc(u)+'</b><b>'+n+'</b><small>AHLI · KEHADIRAN '+(kh.length?Math.round(hd/kh.length*100)+'%':'—')+'</small><small style="text-transform:none;">'+esc(e.penasihat||'Guru penasihat belum diisi')+'</small></div>';}).join('')+'</div>'
+   +'<p style="font-size:10.5px;font-weight:800;color:var(--sub);margin-top:10px;">Tekan kad untuk senarai ahli, guru penasihat, AJK, kehadiran dan pencapaian. Maklumat guru diambil daripada modul Unit & Guru Penasihat (PK).</p>';
+}
+var SU_LV=['ANTARABANGSA','KEBANGSAAN','NEGERI','DAERAH','ZON','SEKOLAH'];
+function suJadualCapai(L){var g={};L.forEach(function(p){var k=p.tarikh+'|'+p.pertandingan+'|'+p.pencapaian;(g[k]=g[k]||{p:p,n:[]}).n.push(p.nama);});
+  return '<div style="overflow-x:auto;"><table class="rs-tbl" style="min-width:560px;"><thead><tr><th>Tarikh</th><th>Peringkat</th><th>Pertandingan</th><th>Pencapaian</th><th>Murid</th></tr></thead><tbody>'
+   +Object.keys(g).map(function(k){return g[k];}).sort(function(a,b){return SU_LV.indexOf(String(a.p.peringkat).toUpperCase())-SU_LV.indexOf(String(b.p.peringkat).toUpperCase());}).map(function(x){return '<tr><td>'+esc(x.p.tarikh)+'</td><td>'+esc(x.p.peringkat)+'</td><td>'+esc(x.p.pertandingan)+'</td><td><b>'+esc(x.p.pencapaian)+'</b></td><td>'+x.n.length+'</td></tr>';}).join('')+'</tbody></table></div>';}
+function suCapai(){
+  var P=dc.pencapaian||[];if(!P.length)return '<div class="bx kosong-box" style="padding:30px;text-align:center;font-weight:800;color:var(--sub);">Belum ada rekod pencapaian sukan (atau Peranan.gs belum dikemas kini).</div>';
+  var c={};P.forEach(function(p){var l=String(p.peringkat).toUpperCase();c[l]=(c[l]||0)+1;});
+  return '<div class="paj-top" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:12px;"><div><b>'+P.length+'</b><span>Penyertaan</span></div>'+SU_LV.filter(function(l){return c[l];}).map(function(l){return '<div><b>'+c[l]+'</b><span>'+l+'</span></div>';}).join('')+'</div>'
+   +'<div class="bx rs-sek">'+suJadualCapai(P)+'<p style="font-size:10.5px;font-weight:800;color:var(--sub);margin-top:8px;">Kategori sukan sahaja, susun dari peringkat tertinggi. Rekod baharu dimasukkan oleh PK melalui menu Pencapaian.</p></div>';
+}
+function suTakwim(){
+  var RX=/SUKAN|OLAHRAGA|MSS|MERENTAS|PERMAINAN|BOLA|HOKI|RAGBI|BADMINTON|CATUR|RENANG|AKUATIK|TENIS|TAEKWONDO|SILAT|MEMANAH|GIMNASTIK|LATIHAN|KEJOHANAN/i;
+  var y=new Date().getFullYear(),L=[];for(var m=0;m<12;m++)takwimBulan(y,m).forEach(function(o){if((RX.test(o.t)||o.k==='sukan')&&!L.some(function(x){return x.mula===o.mula&&x.t===o.t;}))L.push(o);});
+  (dr.sukanluar||[]).forEach(function(o){var i=tglIso(o.tarikh);if(i)L.push({mula:i,tamat:i,t:o.pertandingan,l:o.tempat||'',s:o.peringkat});});
+  (dr.sukanprogram||[]).forEach(function(o){var i=tglIso(o.tarikh);if(i)L.push({mula:i,tamat:i,t:o.program+(o.tajuk?' · '+o.tajuk:''),l:o.tempat||'',s:'Program sekolah'});});
+  L.sort(function(a,b){return a.mula<b.mula?-1:1;});var hi=hariIniIso();
+  if(!L.length)return '<div class="bx kosong-box" style="padding:30px;text-align:center;font-weight:800;color:var(--sub);">Tiada aktiviti sukan dalam takwim '+y+'.</div>';
+  var g={};L.forEach(function(o){var k=o.mula.slice(0,7);(g[k]=g[k]||[]).push(o);});
+  return Object.keys(g).map(function(k){var b=+k.slice(5,7)-1;return '<div class="bx rs-sek" style="margin-bottom:10px;"><h6>'+BULAN_MY[b]+' '+k.slice(0,4)+'</h6>'+g[k].map(function(o){var lalu=(o.tamat||o.mula)<hi;return '<div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));'+(lalu?'opacity:.5;':'')+'"><b style="width:86px;font-size:12px;">'+fmtTgl(o.mula)+(o.tamat&&o.tamat!==o.mula?'<br><small>– '+fmtTgl(o.tamat)+'</small>':'')+'</b><div style="flex:1;min-width:0;"><b style="font-size:12.5px;">'+esc(o.t)+'</b>'+(o.l||o.s?'<br><small style="color:var(--sub);font-weight:800;">'+esc([o.s,o.l].filter(Boolean).join(' · '))+'</small>':'')+'</div></div>';}).join('')+'</div>';}).join('');
 }
 function suFail(jenis){tukarMenu('m-sufail');try{_modState.sufail.f=jenis;paparModul();}catch(e){}}
 var RUMAH_WARNA={CAMERON:'#2563EB',STAINER:'#DC2626',FREEMAN:'#EAB308',STEVEN:'#16A34A'};
@@ -3914,6 +3973,29 @@ var MODUL={
   medan:[{k:'tarikh',l:'TARIKH MULA',t:'date',wajib:1},{k:'tarikhAkhir',l:'TARIKH TAMAT',t:'date'},{k:'aktiviti',l:'AKTIVITI',t:'text',wajib:1,full:1},
    {k:'peringkat',l:'PERINGKAT',t:'select',o:PERINGKAT},{k:'kategori',l:'KATEGORI',t:'select',o:KAT_AKTIVITI},{k:'penyelaras',l:'PENYELARAS',t:'guru'},
    {k:'lokasi',l:'LOKASI',t:'text'},{k:'status',l:'STATUS',t:'select',o:STATUS_AKTIVITI},{k:'sasaran',l:'SASARAN / JK (PORTAL)',t:'sasaran',full:1,nota:'Siapa terlibat — dipaparkan kepada guru dalam Portal Pengurusan Sekolah.'},{k:'catatan',l:'CATATAN',t:'textarea',full:1}]},
+ sukanluar:{sheet:'SUKAN PERTANDINGAN LUAR',nama:'Pertandingan Luar (MSSD / MSSPK / MSSM)',ikon:'fa-trophy',ket:'Pasukan & atlet sekolah ke pertandingan luar: jadual, pengurus dan keputusan.',
+  tajukK:'pertandingan',statusK:'status',tapisK:'peringkat',tarikhK:'tarikh',
+  medan:[{k:'tarikh',l:'TARIKH',t:'date',wajib:1},{k:'pertandingan',l:'PERTANDINGAN',t:'text',wajib:1,full:1},{k:'sukan',l:'SUKAN / ACARA',t:'text',wajib:1},
+   {k:'peringkat',l:'PERINGKAT',t:'select',wajib:1,o:['ZON','MSSD (DAERAH)','MSSPK (NEGERI)','MSSM (KEBANGSAAN)','JEMPUTAN','ANTARABANGSA']},{k:'tempat',l:'TEMPAT',t:'text'},
+   {k:'pengurus',l:'PENGURUS / JURULATIH',t:'text'},{k:'atlet',l:'ATLET / PASUKAN',t:'textarea',full:1,nota:'Satu nama satu baris.'},
+   {k:'status',l:'STATUS',t:'select',o:['DIRANCANG','SURAT DITERIMA','BERLANGSUNG','SELESAI']},{k:'keputusan',l:'KEPUTUSAN',t:'textarea',full:1}]},
+ sukanlatihan:{sheet:'SUKAN LATIHAN',nama:'Jadual Latihan',ikon:'fa-stopwatch-20',ket:'Jadual latihan pasukan sekolah: tarikh, masa, tempat dan guru bertugas.',
+  tajukK:'sukan',statusK:'',tapisK:'sukan',tarikhK:'tarikh',
+  medan:[{k:'tarikh',l:'TARIKH',t:'date',wajib:1},{k:'masa',l:'MASA',t:'text',nota:'cth. 2.30 – 4.30 PTG'},{k:'sukan',l:'SUKAN / PASUKAN',t:'text',wajib:1},{k:'tempat',l:'TEMPAT',t:'text'},
+   {k:'guru',l:'GURU BERTUGAS',t:'guru'},{k:'fokus',l:'FOKUS LATIHAN',t:'text',full:1},{k:'catatan',l:'CATATAN',t:'textarea',full:1}]},
+ sukanprogram:{sheet:'SUKAN PROGRAM',nama:'Merentas Desa & Hari Sukan Negara',ikon:'fa-person-hiking',ket:'Program sukan sekolah selain kejohanan olahraga. Mata rumah dimasukkan melalui Kejohanan → Papan mata → Mata awal.',
+  tajukK:'program',statusK:'status',tapisK:'program',tarikhK:'tarikh',
+  medan:[{k:'tarikh',l:'TARIKH',t:'date',wajib:1},{k:'program',l:'PROGRAM',t:'select',wajib:1,o:['MERENTAS DESA','HARI SUKAN NEGARA','SUKANEKA','LAIN-LAIN']},{k:'tajuk',l:'TAJUK / TEMA',t:'text',full:1},
+   {k:'tempat',l:'TEMPAT',t:'text'},{k:'penyertaan',l:'BILANGAN PENYERTAAN',t:'number'},{k:'status',l:'STATUS',t:'select',o:['DIRANCANG','SELESAI']},
+   {k:'keputusan',l:'KEPUTUSAN / JOHAN RUMAH',t:'textarea',full:1},{k:'pautan',l:'PAUTAN LAPORAN / GAMBAR',t:'url',full:1}]},
+ sukaninventori:{sheet:'SUKAN INVENTORI',nama:'Inventori Peralatan Sukan',ikon:'fa-boxes-stacked',ket:'Senarai peralatan sukan sekolah, kuantiti dan keadaan.',
+  tajukK:'item',statusK:'keadaan',tapisK:'kategori',tarikhK:'',
+  medan:[{k:'item',l:'ITEM',t:'text',wajib:1},{k:'kategori',l:'KATEGORI',t:'text',nota:'cth. OLAHRAGA, BOLA SEPAK, HOKI'},{k:'kuantiti',l:'KUANTITI',t:'number',wajib:1},
+   {k:'keadaan',l:'KEADAAN',t:'select',o:['BAIK','PERLU BAIKI','ROSAK','HILANG']},{k:'lokasi',l:'LOKASI SIMPANAN',t:'text'},{k:'catatan',l:'CATATAN',t:'textarea',full:1}]},
+ sukanpinjam:{sheet:'SUKAN PINJAMAN',nama:'Pinjaman Peralatan Sukan',ikon:'fa-hand-holding',ket:'Rekod pinjaman dan pemulangan peralatan sukan.',
+  tajukK:'item',statusK:'status',tapisK:'status',tarikhK:'tarikh',
+  medan:[{k:'tarikh',l:'TARIKH PINJAM',t:'date',wajib:1},{k:'item',l:'ITEM',t:'text',wajib:1},{k:'kuantiti',l:'KUANTITI',t:'number'},{k:'peminjam',l:'PEMINJAM',t:'text',wajib:1},
+   {k:'tarikhPulang',l:'TARIKH PULANG',t:'date'},{k:'status',l:'STATUS',t:'select',o:['DIPINJAM','DIPULANGKAN','HILANG / ROSAK']},{k:'catatan',l:'CATATAN',t:'text',full:1}]},
  sufail:{sheet:'SUKAN FAIL',nama:'Fail SU Sukan',ikon:'fa-folder-open',ket:'Minit mesyuarat, kertas kerja dan dokumen Kejohanan Sukan Tahunan. Simpan fail dalam Google Drive dan tampal pautannya di sini.',
   tajukK:'tajuk',statusK:'',tapisK:'jenis',tarikhK:'tarikh',
   medan:[{k:'tarikh',l:'TARIKH',t:'date',wajib:1},{k:'jenis',l:'JENIS',t:'select',wajib:1,o:['MINIT MESYUARAT','KERTAS KERJA','SURAT','JADUAL','LAPORAN','LAIN-LAIN']},

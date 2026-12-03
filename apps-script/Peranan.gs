@@ -103,11 +103,20 @@ function tapisPeranan(peranan, fn, hasil) {
   if (peranan === 'pk' || !hasil) return hasil;
   if (fn === 'dapatkanRekodModul' && hasil.modul) {
     var m = {};
-    Object.keys(hasil.modul).forEach(function (k) { if (/^SUKAN /i.test(k) || k === 'TAKWIM') m[k] = hasil.modul[k]; });
+    Object.keys(hasil.modul).forEach(function (k) { if (/^SUKAN /i.test(k) || k === 'TAKWIM' || (peranan === 'su' && k === 'UNIT')) m[k] = hasil.modul[k]; });
     hasil.modul = m;
   }
   // SU / JS / Ketua Rumah tidak perlukan kehadiran, pencapaian, arkib & jawatankuasa — data lebih kecil, lebih pantas
-  if (fn === 'dapatkanDataSistem' && hasil.success) { hasil.kehadiran = []; hasil.pencapaian = []; hasil.arkib = []; hasil.jawatankuasa = []; }
+  if (fn === 'dapatkanDataSistem' && hasil.success) {
+    if (peranan === 'su') {
+      // SU Sukan: hanya data kategori sukan & permainan (kehadiran, pencapaian, jawatankuasa)
+      var sk = function (v) { return /sukan/i.test(String(v || '')); };
+      hasil.kehadiran = (hasil.kehadiran || []).filter(function (l) { return sk(l.kategori); });
+      hasil.pencapaian = (hasil.pencapaian || []).filter(function (x) { return sk(x.kategori); });
+      hasil.jawatankuasa = (hasil.jawatankuasa || []).filter(function (x) { return sk(x.kategori); });
+      hasil.arkib = [];
+    } else { hasil.kehadiran = []; hasil.pencapaian = []; hasil.arkib = []; hasil.jawatankuasa = []; }
+  }
   if (fn === 'dapatkanPortal') return { success: hasil.success, takwim: hasil.takwim || [], cuti: hasil.cuti || [], guru: [], jk: [] };
   return hasil;
 }
