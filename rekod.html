@@ -221,16 +221,23 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
   function tutupMdl(){$('mdl').style.display='none';}
   $('mdl').addEventListener('click',function(e){if(e.target===$('mdl'))tutupMdl();});
   var adaPilih=function(n){return pilih.some(function(p){return p[0]===n;});};
-  var _kls='';
-  function kelasList(){var o={};MURID.forEach(function(m){var k=m[2]||'';if(k)o[k]=m[1];});return Object.keys(o).sort(function(a,b){return (o[a]-o[b])||a.localeCompare(b);});}
-  $('b-kelas').onclick=function(){if(!MURID.length)return alert('Senarai murid belum dimuatkan.');var K=kelasList();if(K.indexOf(_kls)<0)_kls=K[0];lukisKelas();};
+  var _kls='',_thn='';
+  function tahunList(){var o={};MURID.forEach(function(m){if(m[1])o[m[1]]=1;});return Object.keys(o).sort(function(a,b){return a-b;});}
+  function kelasList(t){var o={};MURID.forEach(function(m){if(m[2]&&(!t||m[1]===t))o[m[2]]=1;});return Object.keys(o).sort();}
+  var namaKelas=function(k){return String(k).replace(/^\s*\d+\s*/,'')||k;};
+  $('b-kelas').onclick=function(){if(!MURID.length)return alert('Senarai murid belum dimuatkan.');var T=tahunList();if(T.indexOf(_thn)<0)_thn=T[0];var K=kelasList(_thn);if(K.indexOf(_kls)<0)_kls=K[0];lukisKelas();};
   function lukisKelas(){
     var L=MURID.filter(function(m){return m[2]===_kls;}).sort(function(a,b){return a[0].localeCompare(b[0]);});
-    mdl('<h6>Pilih murid ikut kelas</h6><select id="k-kls">'+kelasList().map(function(k){return '<option'+(k===_kls?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>'
+    var dipilih=MURID.filter(function(m){return m[1]===_thn&&adaPilih(m[0]);}).length;
+    mdl('<h6>Pilih murid ikut kelas</h6>'
+      +'<label class="l">Tahun</label><div class="seg" id="k-thn">'+tahunList().map(function(t){return '<button type="button" data-t="'+esc(t)+'" class="'+(t===_thn?'on':'')+'">'+esc(t)+'</button>';}).join('')+'</div>'
+      +'<label class="l">Kelas</label><div class="seg" id="k-kls">'+kelasList(_thn).map(function(k){var n=MURID.filter(function(m){return m[2]===k&&adaPilih(m[0]);}).length;return '<button type="button" data-k="'+esc(k)+'" class="'+(k===_kls?'on':'')+'">'+esc(namaKelas(k))+(n?' ('+n+')':'')+'</button>';}).join('')+'</div>'
+      +'<p class="nota" style="margin:8px 0 0">'+esc(_kls)+' · '+L.length+' murid'+(dipilih?' · '+dipilih+' dipilih dalam Tahun '+esc(_thn):'')+'</p>'
       +'<div class="row" style="margin:10px 0"><button type="button" class="btn" id="k-semua" style="flex:1">☑ Pilih semua</button><button type="button" class="btn" id="k-tiada" style="flex:1">☐ Kosongkan</button></div>'
       +'<div id="k-senarai">'+L.map(function(m,i){return '<label class="mk"><input type="checkbox" data-i="'+i+'"'+(adaPilih(m[0])?' checked':'')+'>'+esc(m[0])+'<small>THN '+esc(m[1])+'</small></label>';}).join('')+'</div>'
       +'<div class="row hantar-bar"><button type="button" class="btn pri" id="k-ok">Selesai</button></div>');
-    $('k-kls').onchange=function(){simpanKelas(L);_kls=this.value;lukisKelas();};
+    $('k-thn').onclick=function(e){var b=e.target.closest('button');if(!b)return;simpanKelas(L);_thn=b.dataset.t;_kls=kelasList(_thn)[0]||'';lukisKelas();};
+    $('k-kls').onclick=function(e){var b=e.target.closest('button');if(!b)return;simpanKelas(L);_kls=b.dataset.k;lukisKelas();};
     $('k-semua').onclick=function(){[].forEach.call(document.querySelectorAll('#k-senarai input'),function(c){c.checked=true;});};
     $('k-tiada').onclick=function(){[].forEach.call(document.querySelectorAll('#k-senarai input'),function(c){c.checked=false;});};
     $('k-ok').onclick=function(){simpanKelas(L);tutupMdl();};
