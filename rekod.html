@@ -38,10 +38,12 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 .chip button{min-width:30px;min-height:30px}
 .hantar-bar{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(6px + env(safe-area-inset-bottom));margin-top:12px;border-top:1px solid var(--line);z-index:5}
 .hantar-bar .btn.pri{flex:1}
-@media(max-width:560px){body{padding-top:12px}.bx{padding:14px;border-radius:16px}.hd b{font-size:18px}.gmb{grid-template-columns:repeat(2,1fr)}.rk{flex-direction:column;align-items:stretch}.rk .row .btn{flex:1}.opr{padding:16px}.opr .gb{grid-template-columns:1fr}.opr .gb img{height:auto;max-height:260px}.oprbar{position:sticky;top:0;z-index:2}.oprbar .btn{flex:1}}
+@media(max-width:560px){body{padding-top:12px}.bx{padding:14px;border-radius:16px}.hd b{font-size:18px}.gmb{grid-template-columns:repeat(2,1fr)}.rk{flex-direction:column;align-items:stretch}.rk>div{width:100%}.rk .row .btn{flex:1}.opr{padding:16px}.opr .gb{grid-template-columns:1fr}.opr .gb img{height:auto;max-height:260px}.oprbar{position:sticky;top:0;z-index:2}.oprbar .btn{flex:1}}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;font-size:12px;font-weight:800;color:var(--sub);cursor:pointer}
 .nota{font-size:11px;font-weight:700;color:var(--sub);text-transform:none;letter-spacing:0;margin:6px 0 0}
 .banner{background:#fff4d6;color:#7a5200;border:1px solid #f1d48a;border-radius:12px;padding:12px;font-size:12px;font-weight:800}
+.mk{display:flex;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:800;cursor:pointer}.mk input{width:22px;height:22px;min-height:0;flex-shrink:0}.mk small{margin-left:auto;color:var(--sub)}
+.pd{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;font-weight:800}.pd select{min-height:44px;font-size:13px;padding:8px}
 .rk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.rk b{font-size:13px}.rk small{display:block;color:var(--sub);font-weight:800;font-size:11px;margin-top:2px}
 #muat{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;color:#fff;font-weight:900;letter-spacing:.1em}
 #opr{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40;overflow-y:auto;padding:16px}
@@ -59,7 +61,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 <div class="wrap">
   <div class="hd"><img src="logo.png" alt=""><div><b>Rekod Pencapaian</b><small>SK King Edward VII (1) Taiping · Semua guru</small></div><button class="tema" id="tema" type="button" aria-label="Tukar mod siang / malam" title="Mod siang / malam">🌙</button></div>
   <div id="ban"></div>
-  <div class="seg" id="tab"><button class="on" data-t="hantar">➕ Hantar rekod</button><button data-t="saya">📁 Rekod saya</button></div>
+  <div class="seg" id="tab"><button class="on" data-t="hantar">➕ Hantar rekod</button><button data-t="saya">🗂️ Arkib rekod</button></div>
 
   <div class="bx" id="p-hantar">
     <h6 id="f-tajuk">Laporan pencapaian murid</h6>
@@ -73,6 +75,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     <label class="l" for="f-jenis">Jenis aktiviti / acara (pilihan)</label><input id="f-jenis" placeholder="cth. 100M L12, Pidato, Bercerita">
     <label class="l" for="f-cari">Murid terlibat *</label>
     <div class="cad"><input id="f-cari" placeholder="Taip nama murid… (cadangan + tahun & kelas)" autocomplete="off"><div class="cad-l" id="f-cad" hidden></div></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="b-kelas" style="flex:1">👥 Pilih ikut kelas</button><button type="button" class="btn" id="b-tampal" style="flex:1">📋 Tampal senarai nama</button></div>
     <div id="f-murid" style="margin-top:6px"></div>
     <label class="l">Gambar bukti (maks. 4)</label>
     <div class="drop" id="f-drop" tabindex="0">📷 Tekan untuk pilih gambar · atau tampal (Ctrl+V) gambar di sini</div>
@@ -80,17 +83,19 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     <div class="gmb" id="f-gmb"></div>
     <label class="l" for="f-guru">Nama guru pengiring / pelapor *</label><input id="f-guru" placeholder="Nama penuh guru">
     <div class="row hantar-bar"><button class="btn pri" id="f-hantar">Hantar rekod</button><button class="btn" id="f-batal" hidden>Batal edit</button></div>
-    <p class="nota">Rekod terus masuk ke sistem KokoSmart dan OPR dijana serta-merta. Anda boleh edit rekod ini kemudian dari peranti yang sama (tab Rekod saya).</p>
+    <p class="nota">Rekod terus masuk ke sistem KokoSmart dan OPR dijana serta-merta. Rekod yang anda hantar boleh diedit kemudian dari peranti yang sama (tab Arkib rekod → Edit).</p>
   </div>
 
   <div class="bx" id="p-saya" hidden>
-    <h6>Rekod yang dihantar dari peranti ini</h6>
-    <div id="s-senarai"><p class="nota">Memuatkan…</p></div>
-    <div class="row" style="margin-top:14px"><button class="btn" id="s-salin">📋 Salin kod edit</button><button class="btn" id="s-import">📥 Masukkan kod edit</button></div>
-    <p class="nota">Kod edit membolehkan anda mengedit rekod yang sama dari telefon/komputer lain. Jangan kongsi kod ini.</p>
+    <h6>Arkib rekod pencapaian sekolah</h6>
+    <input id="a-cari" type="search" placeholder="Cari pertandingan, murid atau guru…">
+    <div class="g2" style="margin-top:8px"><select id="a-kat"><option value="">Semua kategori</option><option>Koakademik</option><option>Sukan</option><option>Kelab</option><option>Uniform</option><option>Lain</option></select><select id="a-pkt"><option value="">Semua peringkat</option><option>Sekolah</option><option>Zon</option><option>Daerah</option><option>Negeri</option><option>Kebangsaan</option><option>Antarabangsa</option></select></div>
+    <div id="s-senarai" style="margin-top:8px"><p class="nota">Memuatkan…</p></div>
+    <details style="margin-top:14px"><summary class="nota" style="cursor:pointer">Kod edit (untuk edit rekod anda dari peranti lain)</summary><div class="row" style="margin-top:8px"><button class="btn" id="s-salin">📋 Salin kod edit</button><button class="btn" id="s-import">📥 Masukkan kod edit</button></div></details>
   </div>
 </div>
 <div id="muat">MENGHANTAR…</div>
+<div id="mdl" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:45;align-items:flex-end;justify-content:center"><div class="bx" style="width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))" id="mdl-isi"></div></div>
 <div id="opr"><div class="oprbar"><button class="btn pri" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn" onclick="document.getElementById('opr').style.display='none'">Tutup</button></div><div class="opr" id="opr-isi"></div></div>
 
 <script>
@@ -125,7 +130,8 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     $('p-hantar').hidden=b.dataset.t!=='hantar';$('p-saya').hidden=b.dataset.t!=='saya';if(b.dataset.t==='saya')senaraiSaya();};
 
   // ---------- cadangan murid ----------
-  function lukisPilih(){$('f-murid').innerHTML=pilih.map(function(m,i){return '<span class="chip">'+esc(m[0])+(m[1]?' <small>THN '+esc(m[1])+' · '+esc(m[2])+'</small>':'')+'<button type="button" data-i="'+i+'" aria-label="Buang">×</button></span>';}).join('')||'<p class="nota">Belum ada murid dipilih.</p>';}
+  function lukisPilih(){$('f-murid').innerHTML=(pilih.length>1?'<div class="row" style="justify-content:space-between;margin:4px 0"><b style="font-size:12px">'+pilih.length+' MURID DIPILIH</b><button type="button" class="btn" style="min-height:36px;padding:6px 12px;font-size:11px" onclick="if(confirm(\'Kosongkan semua murid?\')){window._rpKosong()}">Kosongkan semua</button></div>':'')+pilih.map(function(m,i){return '<span class="chip">'+esc(m[0])+(m[1]?' <small>THN '+esc(m[1])+' · '+esc(m[2])+'</small>':'')+'<button type="button" data-i="'+i+'" aria-label="Buang">×</button></span>';}).join('')||'<p class="nota">Belum ada murid dipilih.</p>';}
+  window._rpKosong=function(){pilih=[];lukisPilih();};
   $('f-murid').onclick=function(e){var b=e.target.closest('button[data-i]');if(b){pilih.splice(+b.dataset.i,1);lukisPilih();}};
   function cadang(){var q=$('f-cari').value.trim().toUpperCase(),L=[];
     if(q.length>=2){var w=q.split(/\s+/);L=MURID.filter(function(m){return w.every(function(x){return m[0].indexOf(x)>=0;})&&!pilih.some(function(p){return p[0]===m[0];});}).slice(0,12);}
@@ -184,22 +190,78 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     $('opr').style.display='block';$('opr').scrollTop=0;
   }
 
-  // ---------- rekod saya ----------
-  var _rek=[];
-  function senaraiSaya(){
-    var L=saya();if(!L.length){$('s-senarai').innerHTML='<p class="nota">Belum ada rekod dihantar dari peranti ini.</p>';return;}
-    $('s-senarai').innerHTML='<p class="nota">Memuatkan…</p>';
-    post({tindakan:'senarai',rekod:L.map(function(x){return {id:x.id,kunci:x.kunci};})}).then(function(res){
-      _rek=(res&&res.rekod)||[];
-      $('s-senarai').innerHTML=_rek.length?_rek.map(function(r,i){return '<div class="rk"><div><b>'+esc(r.pertandingan)+'</b><small>'+esc(r.tarikh)+' · '+esc(r.pencapaian)+' · '+esc(r.peringkat)+' · '+r.murid.length+' murid'+(r.link?'':' · ⚠️ tiada gambar')+'</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-o="'+i+'">OPR</button><button class="btn" data-e="'+i+'">Edit</button></div></div>';}).join(''):'<p class="nota">Rekod tidak dijumpai (mungkin telah dipadam oleh PK).</p>';
+  // ---------- arkib rekod (semua guru) ----------
+  var _rek=[],_arkibMuat=false;
+  function senaraiSaya(paksa){
+    if(_arkibMuat&&!paksa)return lukisArkib();
+    $('s-senarai').innerHTML='<p class="nota">Memuatkan arkib…</p>';
+    post({tindakan:'arkib'}).then(function(res){
+      if(!res||!res.success){$('s-senarai').innerHTML='<p class="nota">'+esc(res&&res.error||'Gagal memuatkan arkib. Pastikan RekodPencapaian.gs terkini telah di-deploy.')+'</p>';return;}
+      _rek=res.rekod||[];_arkibMuat=true;lukisArkib();
     }).catch(function(){$('s-senarai').innerHTML='<p class="nota">Tidak dapat memuatkan. Semak internet.</p>';});
   }
+  function lukisArkib(){
+    var q=$('a-cari').value.trim().toUpperCase(),k=$('a-kat').value.toUpperCase(),pk=$('a-pkt').value.toUpperCase(),mine={};saya().forEach(function(x){mine[x.id]=1;});
+    var L=_rek.map(function(r,i){return [r,i];}).filter(function(x){var r=x[0];
+      if(k&&String(r.kategori).toUpperCase().indexOf(k)<0)return false;if(pk&&String(r.peringkat).toUpperCase()!==pk)return false;
+      if(q&&(r.pertandingan+' '+r.guru+' '+r.jenis+' '+r.murid.join(' ')).toUpperCase().indexOf(q)<0)return false;return true;});
+    $('s-senarai').innerHTML='<p class="nota">'+L.length+' rekod'+(L.length!==_rek.length?' (daripada '+_rek.length+')':'')+' · '+L.reduce(function(t,x){return t+x[0].murid.length;},0)+' penyertaan murid</p>'
+      +(L.length?L.slice(0,300).map(function(x){var r=x[0],i=x[1];return '<div class="rk"><div style="min-width:0"><b>'+esc(r.pertandingan)+'</b><small>'+esc(r.tarikh)+' · '+esc(r.pencapaian)+' · '+esc(r.peringkat)+' · '+r.murid.length+' murid</small><small>'+esc(r.kategori)+(r.guru&&r.guru!=='-'?' · '+esc(r.guru):'')+(r.link?'':' · ⚠️ tiada gambar')+'</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-o="'+i+'">OPR</button>'+(r.id&&mine[r.id]?'<button class="btn" data-e="'+i+'">Edit</button>':'')+'</div></div>';}).join(''):'<p class="nota">Tiada rekod sepadan.</p>');
+  }
+  ['a-cari','a-kat','a-pkt'].forEach(function(id){$(id).addEventListener('input',lukisArkib);});
   $('s-senarai').onclick=function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.o!=null){var r=_rek[+b.dataset.o];bukaOpr({id:r.id,tarikh:r.tarikh,kategori:r.kategori,peringkat:r.peringkat,pertandingan:r.pertandingan,pencapaian:r.pencapaian,jenis:r.jenis,guru:r.guru,mata:r.mata,murid:r.murid,urls:r.link?r.link.split(' | '):[]});return;}
     var r2=_rek[+b.dataset.e],k=saya().filter(function(x){return x.id===r2.id;})[0];if(!k)return;
     edit={id:r2.id,kunci:k.kunci};$('f-tarikh').value=isoDari(r2.tarikh);$('f-kat').value=r2.kategori;$('f-pkt').value=r2.peringkat;$('f-capai').value=r2.pencapaian;$('f-tanding').value=r2.pertandingan;$('f-jenis').value=r2.jenis;$('f-guru').value=r2.guru;
     pilih=r2.murid.map(function(n){var m=MURID.filter(function(x){return x[0]===n;})[0];return m||[n,'',''];});gambar=[];kekal=r2.link?r2.link.split(' | '):[];lukisPilih();lukisGambar();
     $('f-tajuk').textContent='Edit rekod';$('f-hantar').textContent='Simpan perubahan';$('f-batal').hidden=false;$('tab').children[0].click();window.scrollTo(0,0);};
+
+  // ---------- RAMAI MURID: pilih ikut kelas / tampal senarai ----------
+  function mdl(h){$('mdl-isi').innerHTML=h;$('mdl').style.display='flex';}
+  function tutupMdl(){$('mdl').style.display='none';}
+  $('mdl').addEventListener('click',function(e){if(e.target===$('mdl'))tutupMdl();});
+  var adaPilih=function(n){return pilih.some(function(p){return p[0]===n;});};
+  var _kls='';
+  function kelasList(){var o={};MURID.forEach(function(m){var k=m[2]||'';if(k)o[k]=m[1];});return Object.keys(o).sort(function(a,b){return (o[a]-o[b])||a.localeCompare(b);});}
+  $('b-kelas').onclick=function(){if(!MURID.length)return alert('Senarai murid belum dimuatkan.');var K=kelasList();if(K.indexOf(_kls)<0)_kls=K[0];lukisKelas();};
+  function lukisKelas(){
+    var L=MURID.filter(function(m){return m[2]===_kls;}).sort(function(a,b){return a[0].localeCompare(b[0]);});
+    mdl('<h6>Pilih murid ikut kelas</h6><select id="k-kls">'+kelasList().map(function(k){return '<option'+(k===_kls?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>'
+      +'<div class="row" style="margin:10px 0"><button type="button" class="btn" id="k-semua" style="flex:1">☑ Pilih semua</button><button type="button" class="btn" id="k-tiada" style="flex:1">☐ Kosongkan</button></div>'
+      +'<div id="k-senarai">'+L.map(function(m,i){return '<label class="mk"><input type="checkbox" data-i="'+i+'"'+(adaPilih(m[0])?' checked':'')+'>'+esc(m[0])+'<small>THN '+esc(m[1])+'</small></label>';}).join('')+'</div>'
+      +'<div class="row hantar-bar"><button type="button" class="btn pri" id="k-ok">Selesai</button></div>');
+    $('k-kls').onchange=function(){simpanKelas(L);_kls=this.value;lukisKelas();};
+    $('k-semua').onclick=function(){[].forEach.call(document.querySelectorAll('#k-senarai input'),function(c){c.checked=true;});};
+    $('k-tiada').onclick=function(){[].forEach.call(document.querySelectorAll('#k-senarai input'),function(c){c.checked=false;});};
+    $('k-ok').onclick=function(){simpanKelas(L);tutupMdl();};
+  }
+  function simpanKelas(L){[].forEach.call(document.querySelectorAll('#k-senarai input'),function(c){var m=L[+c.dataset.i],ada=adaPilih(m[0]);
+    if(c.checked&&!ada)pilih.push(m);else if(!c.checked&&ada)pilih=pilih.filter(function(p){return p[0]!==m[0];});});lukisPilih();}
+  // padanan nama bebas (salin dari WhatsApp/Excel): buang nombor, padan penuh → semua perkataan → perkataan terbanyak
+  function padan(t){
+    var x=String(t).toUpperCase().replace(/^\s*\d+[\.\)\-:]?\s*/,'').replace(/\b(THN|TAHUN)\s*\d\b.*$/,'').replace(/[^A-Z0-9@'\/\s]/g,' ').replace(/\s+/g,' ').trim();if(x.length<3)return null;
+    var w=x.split(' ').filter(function(s){return s.length>1&&!/^(BIN|BINTI|BT|B|A\/L|A\/P)$/.test(s);});
+    var tepat=MURID.filter(function(m){return m[0]===x;});if(tepat.length)return {t:x,c:tepat};
+    var semua=MURID.filter(function(m){return w.every(function(s){return m[0].indexOf(s)>=0;});});if(semua.length)return {t:x,c:semua.slice(0,6)};
+    var sk=MURID.map(function(m){return [m,w.filter(function(s){return m[0].indexOf(s)>=0;}).length];}).filter(function(z){return z[1]>=Math.max(1,Math.ceil(w.length/2));}).sort(function(a,b){return b[1]-a[1];});
+    return {t:x,c:sk.slice(0,6).map(function(z){return z[0];})};
+  }
+  var _pd=[];
+  $('b-tampal').onclick=function(){if(!MURID.length)return alert('Senarai murid belum dimuatkan.');
+    mdl('<h6>Tampal senarai nama</h6><p class="nota" style="margin:0 0 8px">Salin senarai nama dari WhatsApp, Excel atau dokumen — satu nama satu baris. Nombor di depan dibuang sendiri. Nama tidak perlu lengkap.</p>'
+      +'<textarea id="t-teks" rows="8" placeholder="1. Ahmad bin Ali\n2. Lee Wei\n3. Siti Aisyah" style="text-transform:uppercase"></textarea>'
+      +'<div class="row hantar-bar"><button type="button" class="btn pri" id="t-padan">Padankan nama</button><button type="button" class="btn" id="t-batal">Batal</button></div>');
+    $('t-batal').onclick=tutupMdl;
+    $('t-padan').onclick=function(){
+      var B=$('t-teks').value.split(/\n|,|;/).map(function(x){return x.trim();}).filter(Boolean);_pd=B.map(padan).filter(Boolean);
+      var ok=_pd.filter(function(p){return p.c.length===1;}).length,ragu=_pd.filter(function(p){return p.c.length>1;}).length,tiada=_pd.filter(function(p){return !p.c.length;}).length;
+      mdl('<h6>Semak padanan ('+_pd.length+' nama)</h6><p class="nota" style="margin:0 0 6px">✅ '+ok+' tepat · ⚠️ '+ragu+' perlu pilih · ❌ '+tiada+' tidak dijumpai</p>'
+        +_pd.map(function(p,i){return '<div class="pd"><span>'+(p.c.length===1?'✅':p.c.length?'⚠️':'❌')+' '+esc(p.t)+'</span><select data-i="'+i+'">'+(p.c.length?'':'<option value="L">+ TAMBAH SEPERTI DITAIP</option>')+p.c.map(function(m,j){return '<option value="'+j+'">'+esc(m[0])+' · THN '+esc(m[1])+' '+esc(m[2])+'</option>';}).join('')+'<option value="X">— ABAIKAN —</option></select></div>';}).join('')
+        +'<div class="row hantar-bar"><button type="button" class="btn pri" id="t-tambah">Tambah murid</button><button type="button" class="btn" id="t-batal2">Batal</button></div>');
+      $('t-batal2').onclick=tutupMdl;
+      $('t-tambah').onclick=function(){var n=0;[].forEach.call(document.querySelectorAll('#mdl-isi select[data-i]'),function(s){var p=_pd[+s.dataset.i],v=s.value,m=v==='X'?null:v==='L'?[p.t,'','']:p.c[+v];if(m&&!adaPilih(m[0])){pilih.push(m);n++;}});lukisPilih();tutupMdl();alert('✅ '+n+' murid ditambah.');};
+    };
+  };
   $('s-salin').onclick=function(){var t=btoa(JSON.stringify(saya()));if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Kod edit disalin. Tampal di peranti lain melalui "Masukkan kod edit".');},function(){prompt('Salin kod ini:',t);});else prompt('Salin kod ini:',t);};
   $('s-import').onclick=function(){var t=prompt('Tampal kod edit:');if(!t)return;try{var L=JSON.parse(atob(t.trim())),A=saya();L.forEach(function(x){if(x&&x.id&&x.kunci&&!A.some(function(a){return a.id===x.id;}))A.push(x);});simpanSaya(A);senaraiSaya();}catch(e){alert('Kod tidak sah.');}};
 })();
