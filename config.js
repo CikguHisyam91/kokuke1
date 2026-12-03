@@ -5,3 +5,4 @@
 // ============================================================
 var KOKO_API = 'https://script.google.com/macros/s/AKfycbxktuG_7dpdx8VwMeZnkO16O6mj4DafZITvOxQPRF8N7QMEbwq6orhRFqhnRojNiyUbGw/exec';
 var SEMAK_API = 'https://script.google.com/macros/s/AKfycbzTE8j7SuhmLmCT4nlTsZNsZcTtIGUxqM0bgYpwBe5jzO84rEPQOW7E25KZGdWw_ONHoA/exec'; // URL Web App 'KokoSmart Semakan Ibu Bapa' (Semakan.gs, projek berasingan)
+var REKOD_API = ''; // URL Web App 'KokoSmart Rekod Pencapaian' (RekodPencapaian.gs, projek berasingan)
