@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c41230">
 <title>Rekod Pencapaian · KokoSmart</title>
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,28 +11,34 @@
 <script src="config.js"></script>
 <style>
 :root{--bg:#f3f2ee;--card:#fff;--line:#e2e0d8;--txt:#191814;--sub:#6c6a61;--c1:#c41230;--ok:#1f9d55;--inp:#f1f0eb;--gold:#b8861e}
-@media (prefers-color-scheme:dark){:root{--bg:#111210;--card:#1b1c19;--line:#2e2f2a;--txt:#ecebe6;--sub:#9c9a91;--c1:#f0475f;--inp:#242520;--gold:#e2b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111210;--card:#1b1c19;--line:#2e2f2a;--txt:#ecebe6;--sub:#9c9a91;--c1:#f0475f;--inp:#242520;--gold:#e2b84a;color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:'Urbanist',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:16px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.hd{display:flex;gap:12px;align-items:center}.hd img{height:58px}.hd b{font-size:20px;font-weight:900;display:block}.hd small{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.08em}
+.hd{display:flex;gap:12px;align-items:center}.hd img{height:52px}.hd>div{flex:1;min-width:0}
+.tema{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;cursor:pointer;flex-shrink:0}.hd b{font-size:20px;font-weight:900;display:block}.hd small{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.08em}
 .bx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h6{margin:0 0 10px;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--sub)}
-.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:800 12px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;font:800 13px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:13px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
 .seg button.on{background:var(--c1);border-color:var(--c1);color:#fff}
 label.l{display:block;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:var(--sub);margin:10px 0 4px}
-input,select,textarea{width:100%;font:700 14px 'Urbanist';padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);text-transform:uppercase}
+input,select,textarea{width:100%;font:700 16px 'Urbanist';padding:13px 14px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);text-transform:uppercase}
 input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
-.btn{font:900 13px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:13px 18px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);cursor:pointer}
+.btn{font:900 14px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:14px 18px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);cursor:pointer}
 .btn.pri{background:var(--c1);border-color:var(--c1);color:#fff}.btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--inp);border:1px solid var(--line);font-size:12px;font-weight:800;margin:3px}
 .chip small{color:var(--sub)}.chip button{border:0;background:none;color:var(--c1);font-weight:900;cursor:pointer;font-size:14px}
 .cad{position:relative}.cad-l{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:280px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.cad-l div{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;cursor:pointer}.cad-l div:hover,.cad-l div.on{background:var(--inp)}.cad-l small{color:var(--sub)}
+.cad-l div{padding:14px 12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;cursor:pointer}.cad-l div:hover,.cad-l div.on{background:var(--inp)}.cad-l small{color:var(--sub)}
 .gmb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.gmb div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--inp)}
-.gmb img{width:100%;height:100%;object-fit:cover}.gmb button{position:absolute;top:4px;right:4px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-weight:900;cursor:pointer;width:26px;height:26px}
+.gmb img{width:100%;height:100%;object-fit:cover}.gmb button{position:absolute;top:4px;right:4px;border:0;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:900;cursor:pointer;width:34px;height:34px;font-size:16px}
+.chip button{min-width:30px;min-height:30px}
+.hantar-bar{position:sticky;bottom:0;background:var(--card);padding:12px 0 calc(6px + env(safe-area-inset-bottom));margin-top:12px;border-top:1px solid var(--line);z-index:5}
+.hantar-bar .btn.pri{flex:1}
+@media(max-width:560px){body{padding-top:12px}.bx{padding:14px;border-radius:16px}.hd b{font-size:18px}.gmb{grid-template-columns:repeat(2,1fr)}.rk{flex-direction:column;align-items:stretch}.rk .row .btn{flex:1}.opr{padding:16px}.opr .gb{grid-template-columns:1fr}.opr .gb img{height:auto;max-height:260px}.oprbar{position:sticky;top:0;z-index:2}.oprbar .btn{flex:1}}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;font-size:12px;font-weight:800;color:var(--sub);cursor:pointer}
 .nota{font-size:11px;font-weight:700;color:var(--sub);text-transform:none;letter-spacing:0;margin:6px 0 0}
 .banner{background:#fff4d6;color:#7a5200;border:1px solid #f1d48a;border-radius:12px;padding:12px;font-size:12px;font-weight:800}
@@ -50,7 +57,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 </head>
 <body>
 <div class="wrap">
-  <div class="hd"><img src="logo.png" alt=""><div><b>Rekod Pencapaian</b><small>SK King Edward VII (1) Taiping · Semua guru</small></div></div>
+  <div class="hd"><img src="logo.png" alt=""><div><b>Rekod Pencapaian</b><small>SK King Edward VII (1) Taiping · Semua guru</small></div><button class="tema" id="tema" type="button" aria-label="Tukar mod siang / malam" title="Mod siang / malam">🌙</button></div>
   <div id="ban"></div>
   <div class="seg" id="tab"><button class="on" data-t="hantar">➕ Hantar rekod</button><button data-t="saya">📁 Rekod saya</button></div>
 
@@ -72,7 +79,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     <input id="f-fail" type="file" accept="image/*" multiple hidden>
     <div class="gmb" id="f-gmb"></div>
     <label class="l" for="f-guru">Nama guru pengiring / pelapor *</label><input id="f-guru" placeholder="Nama penuh guru">
-    <div class="row" style="margin-top:16px"><button class="btn pri" id="f-hantar">Hantar rekod</button><button class="btn" id="f-batal" hidden>Batal edit</button></div>
+    <div class="row hantar-bar"><button class="btn pri" id="f-hantar">Hantar rekod</button><button class="btn" id="f-batal" hidden>Batal edit</button></div>
     <p class="nota">Rekod terus masuk ke sistem KokoSmart dan OPR dijana serta-merta. Anda boleh edit rekod ini kemudian dari peranti yang sama (tab Rekod saya).</p>
   </div>
 
@@ -88,6 +95,10 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 
 <script>
 (function(){
+  // mod siang lalai; mod malam pilihan (diingat di peranti)
+  var setTema=function(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('tema').textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('rpTema',t);}catch(e){}};
+  var t0='light';try{t0=localStorage.getItem('rpTema')||'light';}catch(e){}setTema(t0);
+  document.getElementById('tema').onclick=function(){setTema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');};
   var API=window.REKOD_API||'',MURID=[],pilih=[],gambar=[],kekal=[],edit=null,KEY='rpRekod',cadI=0;
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
