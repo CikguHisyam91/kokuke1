@@ -87,7 +87,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
   </div>
 
   <div class="bx" id="p-saya" hidden>
-    <h6>Arkib rekod pencapaian sekolah</h6>
+    <h6 id="a-tajuk">Arkib rekod pencapaian sekolah</h6>
     <input id="a-cari" type="search" placeholder="Cari pertandingan, murid atau guru…">
     <div class="g2" style="margin-top:8px"><select id="a-kat"><option value="">Semua kategori</option><option>Koakademik</option><option>Sukan</option><option>Kelab</option><option>Uniform</option><option>Lain</option></select><select id="a-pkt"><option value="">Semua peringkat</option><option>Sekolah</option><option>Zon</option><option>Daerah</option><option>Negeri</option><option>Kebangsaan</option><option>Antarabangsa</option></select></div>
     <div id="s-senarai" style="margin-top:8px"><p class="nota">Memuatkan…</p></div>
@@ -203,12 +203,13 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 
   // ---------- arkib rekod (semua guru) ----------
   var _rek=[],_arkibMuat=false;
+  $('a-tajuk').textContent='Arkib rekod pencapaian '+new Date().getFullYear();
   function senaraiSaya(paksa){
     if(_arkibMuat&&!paksa)return lukisArkib();
     $('s-senarai').innerHTML='<p class="nota">Memuatkan arkib…</p>';
     post({tindakan:'arkib'}).then(function(res){
       if(!res||!res.success){$('s-senarai').innerHTML='<p class="nota">'+esc(res&&res.error||'Gagal memuatkan arkib. Pastikan RekodPencapaian.gs terkini telah di-deploy.')+'</p>';return;}
-      _rek=res.rekod||[];_arkibMuat=true;lukisArkib();
+      var Y=String(new Date().getFullYear());_rek=(res.rekod||[]).filter(function(r){return /\d{4}$/.test(r.tarikh)?String(r.tarikh).slice(-4)===Y:false;});_arkibMuat=true;lukisArkib();
     }).catch(function(){$('s-senarai').innerHTML='<p class="nota">Tidak dapat memuatkan. Semak internet.</p>';});
   }
   function lukisArkib(){
@@ -216,7 +217,7 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
     var L=_rek.map(function(r,i){return [r,i];}).filter(function(x){var r=x[0];
       if(k&&String(r.kategori).toUpperCase().indexOf(k)<0)return false;if(pk&&String(r.peringkat).toUpperCase()!==pk)return false;
       if(q&&(r.pertandingan+' '+r.guru+' '+r.jenis+' '+r.murid.join(' ')).toUpperCase().indexOf(q)<0)return false;return true;});
-    $('s-senarai').innerHTML='<p class="nota">'+L.length+' rekod'+(L.length!==_rek.length?' (daripada '+_rek.length+')':'')+' · '+L.reduce(function(t,x){return t+x[0].murid.length;},0)+' penyertaan murid</p>'
+    $('s-senarai').innerHTML='<p class="nota">Tahun '+new Date().getFullYear()+' · '+L.length+' rekod'+(L.length!==_rek.length?' (daripada '+_rek.length+')':'')+' · '+L.reduce(function(t,x){return t+x[0].murid.length;},0)+' penyertaan murid</p>'
       +(L.length?L.slice(0,300).map(function(x){var r=x[0],i=x[1];return '<div class="rk"><div style="min-width:0"><b>'+esc(r.pertandingan)+'</b><small>'+esc(r.tarikh)+' · '+esc(r.pencapaian)+' · '+esc(r.peringkat)+' · '+r.murid.length+' murid</small><small>'+esc(r.kategori)+(r.guru&&r.guru!=='-'?' · '+esc(r.guru):'')+(r.link?'':' · ⚠️ tiada gambar')+'</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-o="'+i+'">OPR</button>'+(r.id&&mine[r.id]?'<button class="btn" data-e="'+i+'">Edit</button>':'')+'</div></div>';}).join(''):'<p class="nota">Tiada rekod sepadan.</p>');
   }
   ['a-cari','a-kat','a-pkt'].forEach(function(id){$(id).addEventListener('input',lukisArkib);});
