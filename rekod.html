@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rekod Pencapaian · KokoSmart</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f3f2ee;--card:#fff;--line:#e2e0d8;--txt:#191814;--sub:#6c6a61;--c1:#c41230;--ok:#1f9d55;--inp:#f1f0eb;--gold:#b8861e}
+@media (prefers-color-scheme:dark){:root{--bg:#111210;--card:#1b1c19;--line:#2e2f2a;--txt:#ecebe6;--sub:#9c9a91;--c1:#f0475f;--inp:#242520;--gold:#e2b84a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Urbanist',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:16px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;gap:12px;align-items:center}.hd img{height:58px}.hd b{font-size:20px;font-weight:900;display:block}.hd small{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.08em}
+.bx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h6{margin:0 0 10px;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--sub)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:800 12px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.seg button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+label.l{display:block;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:var(--sub);margin:10px 0 4px}
+input,select,textarea{width:100%;font:700 14px 'Urbanist';padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);text-transform:uppercase}
+input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.btn{font:900 13px 'Urbanist';text-transform:uppercase;letter-spacing:.06em;padding:13px 18px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--txt);cursor:pointer}
+.btn.pri{background:var(--c1);border-color:var(--c1);color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--inp);border:1px solid var(--line);font-size:12px;font-weight:800;margin:3px}
+.chip small{color:var(--sub)}.chip button{border:0;background:none;color:var(--c1);font-weight:900;cursor:pointer;font-size:14px}
+.cad{position:relative}.cad-l{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:280px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.cad-l div{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;cursor:pointer}.cad-l div:hover,.cad-l div.on{background:var(--inp)}.cad-l small{color:var(--sub)}
+.gmb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.gmb div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--inp)}
+.gmb img{width:100%;height:100%;object-fit:cover}.gmb button{position:absolute;top:4px;right:4px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-weight:900;cursor:pointer;width:26px;height:26px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;font-size:12px;font-weight:800;color:var(--sub);cursor:pointer}
+.nota{font-size:11px;font-weight:700;color:var(--sub);text-transform:none;letter-spacing:0;margin:6px 0 0}
+.banner{background:#fff4d6;color:#7a5200;border:1px solid #f1d48a;border-radius:12px;padding:12px;font-size:12px;font-weight:800}
+.rk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.rk b{font-size:13px}.rk small{display:block;color:var(--sub);font-weight:800;font-size:11px;margin-top:2px}
+#muat{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;color:#fff;font-weight:900;letter-spacing:.1em}
+#opr{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40;overflow-y:auto;padding:16px}
+.opr{max-width:720px;margin:0 auto;background:#fff;color:#111;border-radius:16px;padding:26px;text-transform:none;letter-spacing:0;font-family:'Urbanist',Arial,sans-serif}
+.opr .k{display:flex;gap:14px;align-items:center;border-bottom:3px solid #c41230;padding-bottom:12px}.opr .k img{height:70px}
+.opr h2{margin:0;font-size:20px;font-weight:900;text-transform:uppercase}.opr h3{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.opr table{width:100%;border-collapse:collapse;font-size:12.5px}.opr td,.opr th{border:1px solid #bbb;padding:6px 8px;text-align:left}.opr th{background:#f1f1f1}
+.opr .tier{display:inline-block;padding:10px 22px;border-radius:12px;border:2px solid #b8861e;color:#8a5f00;font-size:22px;font-weight:900;text-transform:uppercase;margin-top:12px}
+.opr .gb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opr .gb img{width:100%;height:200px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+.oprbar{max-width:720px;margin:0 auto 10px;display:flex;gap:8px;justify-content:flex-end}
+@media print{body{background:#fff;padding:0}.wrap,#muat,.oprbar{display:none!important}#opr{position:static;display:block!important;background:#fff;padding:0}.opr{border-radius:0;padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><img src="logo.png" alt=""><div><b>Rekod Pencapaian</b><small>SK King Edward VII (1) Taiping · Semua guru</small></div></div>
+  <div id="ban"></div>
+  <div class="seg" id="tab"><button class="on" data-t="hantar">➕ Hantar rekod</button><button data-t="saya">📁 Rekod saya</button></div>
+
+  <div class="bx" id="p-hantar">
+    <h6 id="f-tajuk">Laporan pencapaian murid</h6>
+    <div class="g2">
+      <div><label class="l" for="f-tarikh">Tarikh pertandingan *</label><input id="f-tarikh" type="date"></div>
+      <div><label class="l" for="f-kat">Kategori *</label><select id="f-kat"><option value="">— Pilih —</option><option>Koakademik</option><option>Sukan Permainan</option><option>Kelab Persatuan</option><option>Unit Uniform</option><option>Lain-lain</option></select></div>
+      <div><label class="l" for="f-pkt">Peringkat *</label><select id="f-pkt"><option value="">— Pilih —</option><option>Sekolah</option><option>Zon</option><option>Daerah</option><option>Negeri</option><option>Kebangsaan</option><option>Antarabangsa</option></select></div>
+      <div><label class="l" for="f-capai">Pencapaian *</label><select id="f-capai"><option value="">— Pilih —</option><optgroup label="Kedudukan"><option>Johan</option><option>Naib Johan</option><option>Ketiga</option><option>Tempat Keempat</option><option>Tempat Kelima</option><option>Peserta</option></optgroup><optgroup label="Pangkat / lencana uniform"><option>Lans Koperal</option><option>Koperal</option><option>Sarjan</option><option>Keris Gangsa</option><option>Keris Perak</option><option>Keris Emas</option><option>Rambu Biru</option></optgroup></select></div>
+    </div>
+    <label class="l" for="f-tanding">Nama pertandingan / program *</label><input id="f-tanding" placeholder="cth. Kejohanan Bola Sepak MSSD Larut Matang & Selama 2026">
+    <label class="l" for="f-jenis">Jenis aktiviti / acara (pilihan)</label><input id="f-jenis" placeholder="cth. 100M L12, Pidato, Bercerita">
+    <label class="l" for="f-cari">Murid terlibat *</label>
+    <div class="cad"><input id="f-cari" placeholder="Taip nama murid… (cadangan + tahun & kelas)" autocomplete="off"><div class="cad-l" id="f-cad" hidden></div></div>
+    <div id="f-murid" style="margin-top:6px"></div>
+    <label class="l">Gambar bukti (maks. 4)</label>
+    <div class="drop" id="f-drop" tabindex="0">📷 Tekan untuk pilih gambar · atau tampal (Ctrl+V) gambar di sini</div>
+    <input id="f-fail" type="file" accept="image/*" multiple hidden>
+    <div class="gmb" id="f-gmb"></div>
+    <label class="l" for="f-guru">Nama guru pengiring / pelapor *</label><input id="f-guru" placeholder="Nama penuh guru">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="f-hantar">Hantar rekod</button><button class="btn" id="f-batal" hidden>Batal edit</button></div>
+    <p class="nota">Rekod terus masuk ke sistem KokoSmart dan OPR dijana serta-merta. Anda boleh edit rekod ini kemudian dari peranti yang sama (tab Rekod saya).</p>
+  </div>
+
+  <div class="bx" id="p-saya" hidden>
+    <h6>Rekod yang dihantar dari peranti ini</h6>
+    <div id="s-senarai"><p class="nota">Memuatkan…</p></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="s-salin">📋 Salin kod edit</button><button class="btn" id="s-import">📥 Masukkan kod edit</button></div>
+    <p class="nota">Kod edit membolehkan anda mengedit rekod yang sama dari telefon/komputer lain. Jangan kongsi kod ini.</p>
+  </div>
+</div>
+<div id="muat">MENGHANTAR…</div>
+<div id="opr"><div class="oprbar"><button class="btn pri" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn" onclick="document.getElementById('opr').style.display='none'">Tutup</button></div><div class="opr" id="opr-isi"></div></div>
+
+<script>
+(function(){
+  var API=window.REKOD_API||'',MURID=[],pilih=[],gambar=[],kekal=[],edit=null,KEY='rpRekod',cadI=0;
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var saya=function(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}};
+  var simpanSaya=function(L){try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}};
+  var muat=function(on,t){$('muat').style.display=on?'flex':'none';if(t)$('muat').textContent=t;};
+  var hariIni=function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
+  var isoDari=function(t){var m=String(t||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:t;};
+  var gUrl=function(u){var m=String(u||'').match(/[-\w]{25,}/);return m?'https://drive.google.com/thumbnail?id='+m[0]+'&sz=w1000':u;};
+  function post(o){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+
+  // ---------- muat murid ----------
+  $('f-tarikh').value=hariIni();
+  try{$('f-guru').value=localStorage.getItem('rpGuru')||'';}catch(e){}
+  if(!API){$('ban').innerHTML='<div class="banner">Halaman ini belum disambung ke pelayan (REKOD_API kosong dalam config.js). Sila hubungi PK Kokurikulum.</div>';}
+  else fetch(API).then(function(r){return r.json();}).then(function(res){if(res&&res.success)MURID=res.murid||[];else $('ban').innerHTML='<div class="banner">'+esc(res&&res.error||'Gagal memuatkan senarai murid.')+'</div>';})
+    .catch(function(){$('ban').innerHTML='<div class="banner">Tidak dapat menghubungi pelayan. Semak internet.</div>';});
+
+  // huruf besar semasa menaip (kecuali kod)
+  document.addEventListener('input',function(e){var el=e.target;if(el.tagName==='INPUT'&&el.type!=='date'&&el.type!=='file'){var p=el.selectionStart,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(p,p);}catch(x){}}}});
+
+  // ---------- tab ----------
+  $('tab').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call($('tab').children,function(x){x.classList.toggle('on',x===b);});
+    $('p-hantar').hidden=b.dataset.t!=='hantar';$('p-saya').hidden=b.dataset.t!=='saya';if(b.dataset.t==='saya')senaraiSaya();};
+
+  // ---------- cadangan murid ----------
+  function lukisPilih(){$('f-murid').innerHTML=pilih.map(function(m,i){return '<span class="chip">'+esc(m[0])+(m[1]?' <small>THN '+esc(m[1])+' · '+esc(m[2])+'</small>':'')+'<button type="button" data-i="'+i+'" aria-label="Buang">×</button></span>';}).join('')||'<p class="nota">Belum ada murid dipilih.</p>';}
+  $('f-murid').onclick=function(e){var b=e.target.closest('button[data-i]');if(b){pilih.splice(+b.dataset.i,1);lukisPilih();}};
+  function cadang(){var q=$('f-cari').value.trim().toUpperCase(),L=[];
+    if(q.length>=2){var w=q.split(/\s+/);L=MURID.filter(function(m){return w.every(function(x){return m[0].indexOf(x)>=0;})&&!pilih.some(function(p){return p[0]===m[0];});}).slice(0,12);}
+    cadI=Math.min(cadI,Math.max(0,L.length-1));$('f-cad')._L=L;
+    $('f-cad').hidden=!L.length&&!(q.length>=3);
+    $('f-cad').innerHTML=L.map(function(m,i){return '<div data-i="'+i+'" class="'+(i===cadI?'on':'')+'"><span>'+esc(m[0])+'</span><small>THN '+esc(m[1])+' · '+esc(m[2])+'</small></div>';}).join('')
+      +(q.length>=3&&!L.some(function(m){return m[0]===q;})?'<div data-luar="1"><span>+ Tambah "'+esc(q)+'"</span><small>bukan dalam senarai</small></div>':'');}
+  function tambah(m){pilih.push(m);$('f-cari').value='';cadI=0;$('f-cad').hidden=true;lukisPilih();$('f-cari').focus();}
+  $('f-cari').addEventListener('input',function(){cadI=0;cadang();});
+  $('f-cari').addEventListener('keydown',function(e){var L=$('f-cad')._L||[];if(e.key==='ArrowDown'){e.preventDefault();cadI=Math.min(cadI+1,L.length-1);cadang();}else if(e.key==='ArrowUp'){e.preventDefault();cadI=Math.max(cadI-1,0);cadang();}else if(e.key==='Enter'){e.preventDefault();if(L[cadI])tambah(L[cadI]);else if(this.value.trim().length>=3)tambah([this.value.trim(),'','']);}else if(e.key==='Escape')$('f-cad').hidden=true;});
+  $('f-cad').addEventListener('mousedown',function(e){var d=e.target.closest('div[data-i],div[data-luar]');if(!d)return;e.preventDefault();if(d.dataset.luar)tambah([$('f-cari').value.trim(),'','']);else tambah($('f-cad')._L[+d.dataset.i]);});
+  $('f-cari').addEventListener('blur',function(){setTimeout(function(){$('f-cad').hidden=true;},150);});
+  lukisPilih();
+
+  // ---------- gambar ----------
+  function kecil(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82));};im.src=r.result;};r.readAsDataURL(file);}
+  function tambahFail(files){[].slice.call(files||[]).filter(function(f){return /^image\//.test(f.type);}).forEach(function(f){if(gambar.length+kekal.length>=4)return;kecil(f,function(d){if(gambar.length+kekal.length<4){gambar.push(d);lukisGambar();}});});}
+  function lukisGambar(){$('f-gmb').innerHTML=kekal.map(function(u,i){return '<div><img src="'+esc(gUrl(u))+'" referrerpolicy="no-referrer" alt=""><button type="button" data-k="'+i+'" aria-label="Buang">×</button></div>';}).join('')+gambar.map(function(d,i){return '<div><img src="'+d+'" alt=""><button type="button" data-g="'+i+'" aria-label="Buang">×</button></div>';}).join('');}
+  $('f-gmb').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.k!=null)kekal.splice(+b.dataset.k,1);else gambar.splice(+b.dataset.g,1);lukisGambar();};
+  $('f-drop').onclick=function(){$('f-fail').click();};
+  $('f-fail').onchange=function(){tambahFail(this.files);this.value='';};
+  document.addEventListener('paste',function(e){if($('p-hantar').hidden)return;var it=(e.clipboardData||{}).items||[],f=[];[].forEach.call(it,function(x){if(x.kind==='file')f.push(x.getAsFile());});if(f.length){e.preventDefault();tambahFail(f);}});
+
+  // ---------- hantar / edit ----------
+  function borang(){return {tarikh:$('f-tarikh').value,kategori:$('f-kat').value,peringkat:$('f-pkt').value,pertandingan:$('f-tanding').value.trim(),pencapaian:$('f-capai').value,jenis:$('f-jenis').value.trim(),guru:$('f-guru').value.trim()};}
+  function kosongkan(){edit=null;pilih=[];gambar=[];kekal=[];['f-tanding','f-jenis'].forEach(function(i){$(i).value='';});$('f-kat').value='';$('f-pkt').value='';$('f-capai').value='';$('f-tarikh').value=hariIni();
+    lukisPilih();lukisGambar();$('f-tajuk').textContent='Laporan pencapaian murid';$('f-hantar').textContent='Hantar rekod';$('f-batal').hidden=true;}
+  $('f-batal').onclick=kosongkan;
+  $('f-hantar').onclick=function(){
+    var d=borang();if(!API)return alert('Pelayan belum disambung.');
+    if(!d.tarikh||!d.kategori||!d.peringkat||!d.pertandingan||!d.pencapaian||!d.guru)return alert('Sila lengkapkan semua medan bertanda *.');
+    if(!pilih.length)return alert('Sila pilih sekurang-kurangnya seorang murid.');
+    if(!gambar.length&&!kekal.length&&!confirm('Tiada gambar bukti. Hantar juga? (Gambar boleh ditambah kemudian melalui Edit.)'))return;
+    try{localStorage.setItem('rpGuru',d.guru);}catch(e){}
+    var murid=pilih.map(function(m){return m[0];}),o=edit?{tindakan:'edit',id:edit.id,kunci:edit.kunci,data:d,murid:murid,gambarBaru:gambar,gambarKekal:kekal}:{tindakan:'hantar',data:d,murid:murid,gambar:gambar};
+    muat(true,edit?'MENYIMPAN…':'MENGHANTAR…');
+    post(o).then(function(res){muat(false);
+      if(!res||!res.success)return alert('Gagal: '+(res&&res.error||'Ralat pelayan'));
+      if(!edit){var L=saya();L.unshift({id:res.id,kunci:res.kunci,t:Date.now()});simpanSaya(L);}
+      var rek={id:res.id,tarikh:res.tarikh,kategori:d.kategori,peringkat:d.peringkat,pertandingan:d.pertandingan.toUpperCase(),pencapaian:d.pencapaian,jenis:d.jenis.toUpperCase(),guru:d.guru.toUpperCase(),mata:res.mata,murid:pilih.slice(),urls:res.urls||[]};
+      kosongkan();bukaOpr(rek);
+    }).catch(function(e){muat(false);alert('Tidak dapat menghantar. Semak internet dan cuba lagi.');});
+  };
+
+  // ---------- OPR ----------
+  function cariKelas(n){var m=MURID.filter(function(x){return x[0]===n;})[0];return m?['THN '+m[1],m[2]]:['',''];}
+  function bukaOpr(r){
+    var M=(r.murid||[]).map(function(m){return typeof m==='string'?[m].concat(cariKelas(m)):[m[0],m[1]?'THN '+m[1]:'',m[2]];});
+    $('opr-isi').innerHTML='<div class="k"><img src="logo.png" alt=""><div><div style="font-size:11px;font-weight:800;color:#c41230;letter-spacing:.12em;">SK KING EDWARD VII (1) TAIPING</div><h2>Laporan Pencapaian Murid</h2><div style="font-size:11px;color:#666;font-weight:700;">One Page Report (OPR) · KokoSmart Pro</div></div></div>'
+      +'<div style="text-align:center"><div class="tier">'+esc(r.pencapaian)+'</div><div style="margin-top:6px;font-weight:800;color:#444">'+esc(r.peringkat)+' · '+esc(r.kategori)+(r.mata?' · '+esc(r.mata)+' mata merit':'')+'</div></div>'
+      +'<h3>Maklumat</h3><table><tr><th style="width:34%">Pertandingan / program</th><td><b>'+esc(r.pertandingan)+'</b></td></tr><tr><th>Tarikh</th><td>'+esc(r.tarikh)+'</td></tr>'
+      +(r.jenis?'<tr><th>Jenis aktiviti / acara</th><td>'+esc(r.jenis)+'</td></tr>':'')+'<tr><th>Peringkat</th><td>'+esc(r.peringkat)+'</td></tr><tr><th>Kategori</th><td>'+esc(r.kategori)+'</td></tr></table>'
+      +'<h3>Murid terlibat ('+M.length+')</h3><table><tr><th style="width:40px">Bil</th><th>Nama</th><th>Tahun</th><th>Kelas</th></tr>'+M.map(function(m,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(m[0])+'</td><td>'+esc(m[1]||'')+'</td><td>'+esc(m[2]||'')+'</td></tr>';}).join('')+'</table>'
+      +((r.urls||[]).length?'<h3>Gambar bukti</h3><div class="gb">'+r.urls.map(function(u){return '<img src="'+esc(gUrl(u))+'" referrerpolicy="no-referrer" alt="">';}).join('')+'</div>':'')
+      +'<div style="display:flex;justify-content:space-between;margin-top:22px;font-size:12px;font-weight:800;color:#444"><div>Disediakan oleh:<br><b style="font-size:13px;color:#111">'+esc(r.guru)+'</b></div><div style="text-align:right">Dijana: '+new Date().toLocaleDateString('ms-MY')+'</div></div>';
+    $('opr').style.display='block';$('opr').scrollTop=0;
+  }
+
+  // ---------- rekod saya ----------
+  var _rek=[];
+  function senaraiSaya(){
+    var L=saya();if(!L.length){$('s-senarai').innerHTML='<p class="nota">Belum ada rekod dihantar dari peranti ini.</p>';return;}
+    $('s-senarai').innerHTML='<p class="nota">Memuatkan…</p>';
+    post({tindakan:'senarai',rekod:L.map(function(x){return {id:x.id,kunci:x.kunci};})}).then(function(res){
+      _rek=(res&&res.rekod)||[];
+      $('s-senarai').innerHTML=_rek.length?_rek.map(function(r,i){return '<div class="rk"><div><b>'+esc(r.pertandingan)+'</b><small>'+esc(r.tarikh)+' · '+esc(r.pencapaian)+' · '+esc(r.peringkat)+' · '+r.murid.length+' murid'+(r.link?'':' · ⚠️ tiada gambar')+'</small></div><div class="row" style="flex-wrap:nowrap"><button class="btn" data-o="'+i+'">OPR</button><button class="btn" data-e="'+i+'">Edit</button></div></div>';}).join(''):'<p class="nota">Rekod tidak dijumpai (mungkin telah dipadam oleh PK).</p>';
+    }).catch(function(){$('s-senarai').innerHTML='<p class="nota">Tidak dapat memuatkan. Semak internet.</p>';});
+  }
+  $('s-senarai').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.o!=null){var r=_rek[+b.dataset.o];bukaOpr({id:r.id,tarikh:r.tarikh,kategori:r.kategori,peringkat:r.peringkat,pertandingan:r.pertandingan,pencapaian:r.pencapaian,jenis:r.jenis,guru:r.guru,mata:r.mata,murid:r.murid,urls:r.link?r.link.split(' | '):[]});return;}
+    var r2=_rek[+b.dataset.e],k=saya().filter(function(x){return x.id===r2.id;})[0];if(!k)return;
+    edit={id:r2.id,kunci:k.kunci};$('f-tarikh').value=isoDari(r2.tarikh);$('f-kat').value=r2.kategori;$('f-pkt').value=r2.peringkat;$('f-capai').value=r2.pencapaian;$('f-tanding').value=r2.pertandingan;$('f-jenis').value=r2.jenis;$('f-guru').value=r2.guru;
+    pilih=r2.murid.map(function(n){var m=MURID.filter(function(x){return x[0]===n;})[0];return m||[n,'',''];});gambar=[];kekal=r2.link?r2.link.split(' | '):[];lukisPilih();lukisGambar();
+    $('f-tajuk').textContent='Edit rekod';$('f-hantar').textContent='Simpan perubahan';$('f-batal').hidden=false;$('tab').children[0].click();window.scrollTo(0,0);};
+  $('s-salin').onclick=function(){var t=btoa(JSON.stringify(saya()));if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Kod edit disalin. Tampal di peranti lain melalui "Masukkan kod edit".');},function(){prompt('Salin kod ini:',t);});else prompt('Salin kod ini:',t);};
+  $('s-import').onclick=function(){var t=prompt('Tampal kod edit:');if(!t)return;try{var L=JSON.parse(atob(t.trim())),A=saya();L.forEach(function(x){if(x&&x.id&&x.kunci&&!A.some(function(a){return a.id===x.id;}))A.push(x);});simpanSaya(A);senaraiSaya();}catch(e){alert('Kod tidak sah.');}};
+})();
+</script>
+</body>
+</html>
