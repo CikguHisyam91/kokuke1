@@ -3965,6 +3965,10 @@ var MODUL={
  sukantetapan:{sheet:'SUKAN TETAPAN',nama:'Sukan Tahunan · Tetapan Kejohanan',ikon:'fa-sliders',ket:'Tetapan kejohanan ikut tahun (jantina, katalog acara, had pendaftaran). Disimpan sebagai JSON.',
   tajukK:'kunci',statusK:'',tapisK:'tahun',tarikhK:'',
   medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'kunci',l:'KUNCI',t:'text',wajib:1},{k:'nilai',l:'NILAI',t:'textarea',full:1}]},
+ sukanjadual:{sheet:'SUKAN JADUAL',nama:'Sukan Tahunan · Jadual Kejohanan',ikon:'fa-clock',ket:'Jadual masa dan lokasi setiap acara pada hari kejohanan.',
+  tajukK:'aktiviti',statusK:'',tapisK:'lokasi',tarikhK:'',
+  medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'masa',l:'MASA',t:'text',wajib:1,nota:'Format 24 jam, cth. 08:30'},{k:'aktiviti',l:'ACARA / AKTIVITI',t:'text',wajib:1,full:1},{k:'acaraId',l:'ID ACARA',t:'hidden'},
+   {k:'lokasi',l:'LOKASI',t:'select',o:['BALAPAN','PADANG A','PADANG B','DEWAN','PENTAS','-']},{k:'peringkat',l:'PERINGKAT',t:'select',o:['AKHIR','SARINGAN','-']},{k:'catatan',l:'CATATAN',t:'text',full:1}]},
  sukanacara:{sheet:'SUKAN ACARA',nama:'Sukan Tahunan · Acara',ikon:'fa-person-running',ket:'Senarai acara kejohanan olahraga ikut tahun.',
   tajukK:'acara',statusK:'',tapisK:'tahun',tarikhK:'',
   medan:[{k:'tahun',l:'TAHUN',t:'text',wajib:1},{k:'acara',l:'ACARA',t:'text',wajib:1},{k:'kelas',l:'KELAS / KATEGORI',t:'text',nota:'Cth. T4, T5 (L), PRA (P). Murid Tahun 4 sahaja dipaparkan semasa pendaftaran jika diisi T4.'},
@@ -5280,15 +5284,15 @@ function paparSukan(){
   h+='<div class="bx rs-sek" style="margin-bottom:16px;"><div class="bx-h" style="flex-wrap:wrap;gap:8px;"><div><h6 style="margin:0;">'+esc(kej&&kej.nama||'KEJOHANAN OLAHRAGA TAHUNAN '+_sk.thn)+'</h6>'
    +'<small style="color:var(--sub);font-weight:800;letter-spacing:.06em;">'+esc([kej&&kej.tarikh?fmtTgl(kej.tarikh):'',kej&&kej.tempat||''].filter(Boolean).join(' · ')||'Tarikh & tempat belum diisi')+' · '+A.length+' acara</small></div>'
    +'<button class="mini" onclick="bukaBorang(\'sukankej\','+(kej?'\''+kej.id+'\'':'null')+',{tahun:\''+_sk.thn+'\'})"><i class="fa-solid fa-pen me-1"></i>Maklumat kejohanan</button></div>'
-   +'<div class="seg" style="flex-wrap:wrap;margin-top:10px;">'+[['tetapan','⚙️ Tetapan'],['mata','Papan mata'],['acara','Acara'],['daftar','Pendaftaran'],['keputusan','Keputusan'],['rekod','Rekod'],['rujukan','Rujukan '+(+_sk.thn-1)]].map(function(x){return '<button type="button" class="'+(_sk.tab===x[0]?'on':'')+'" onclick="_sk.tab=\''+x[0]+'\';paparSukan()">'+x[1]+'</button>';}).join('')+'</div></div>';
-  if(!A.length&&_sk.tab!=='rekod'&&_sk.tab!=='rujukan'&&_sk.tab!=='tetapan'){
+   +'<div class="seg" style="flex-wrap:wrap;margin-top:10px;">'+[['tetapan','⚙️ Tetapan'],['mata','Papan mata'],['acara','Acara'],['jadual','🕒 Jadual'],['daftar','Pendaftaran'],['keputusan','Keputusan'],['rekod','Rekod'],['rujukan','Rujukan '+(+_sk.thn-1)]].map(function(x){return '<button type="button" class="'+(_sk.tab===x[0]?'on':'')+'" onclick="_sk.tab=\''+x[0]+'\';paparSukan()">'+x[1]+'</button>';}).join('')+'</div></div>';
+  if(!A.length&&_sk.tab!=='rekod'&&_sk.tab!=='rujukan'&&_sk.tab!=='tetapan'&&_sk.tab!=='jadual'){
     var lepas=skTahunAda().filter(function(t){return t!==_sk.thn&&skAcara(t).length;})[0];
     h+='<div class="bx kosong-box"><i class="fa-solid fa-flag-checkered"></i>Belum ada acara untuk '+esc(_sk.thn)+'.<div class="pk-row" style="justify-content:center;margin-top:14px;">'
      +(lepas?'<button class="btn btn-info" onclick="skSalinAcara(\''+lepas+'\')"><i class="fa-solid fa-copy me-1"></i>Salin acara dari '+lepas+'</button>':'')
      +'<button class="btn btn-secondary" onclick="skSalinAcara(\'\')"><i class="fa-solid fa-list me-1"></i>Guna senarai acara standard ('+SUK_ACARA_STANDARD.length+')</button></div></div>';
     z.innerHTML=h;return;
   }
-  h+=({tetapan:skTabTetapan,mata:skTabMata,acara:skTabAcara,daftar:skTabDaftar,keputusan:skTabKeputusan,rekod:skTabRekod,rujukan:skTabRujukan}[_sk.tab]||skTabMata)(A,kej);
+  h+=({tetapan:skTabTetapan,jadual:skTabJadual,mata:skTabMata,acara:skTabAcara,daftar:skTabDaftar,keputusan:skTabKeputusan,rekod:skTabRekod,rujukan:skTabRujukan}[_sk.tab]||skTabMata)(A,kej);
   var foc=document.activeElement&&document.activeElement.id==='sk-q';
   z.innerHTML=h;
   if(foc){var q=document.getElementById('sk-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}}
@@ -5387,6 +5391,62 @@ function sktJanaAcara(){
   var mula=A.length;
   var jana=function(){skPukal('sukanacara',baru.map(function(x,i){return {tahun:_sk.thn,acara:x[0],kelas:x[1],jenis:x[2],urutan:String(mula+i+1)};}),function(){toast('✅ '+baru.length+' acara dijana.','ok');paparSukan();});};
   if(_skTubah||!sktRekod(_sk.thn))sktSimpan(jana);else jana();
+}
+// ===================== FASA 2: JADUAL KEJOHANAN =====================
+var _skJ={mula:'08:00',rehat:'10:00',rehatMin:20,buka:true};
+function skMin(m){m=String(m||'').trim().replace('.',':');var x=m.match(/^(\d{1,2}):(\d{2})/);return x?(+x[1])*60+(+x[2]):9999;}
+function skJam(n){n=Math.max(0,Math.round(n));return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2);}
+function skJadual(thn){return (dr.sukanjadual||[]).filter(function(j){return j.tahun===thn;}).sort(function(a,b){return skMin(a.masa)-skMin(b.masa)||String(a.lokasi).localeCompare(String(b.lokasi));});}
+function skLaluan(a){var c=sktCari(a.acara),j=c?c.j:(skJarak(a.acara)?'PADANG':'BALAPAN');
+  if(j==='PADANG')return ['PADANG A',20];if(j==='SUKANEKA')return ['PADANG B',15];if(j==='TARIK TALI')return ['PADANG B',20];if(j==='LAIN-LAIN'||a.jenis==='LAIN')return ['',0];
+  return ['BALAPAN',a.jenis==='KUMPULAN'?10:6];}
+function skTabJadual(A){
+  var J=skJadual(_sk.thn),boleh=!document.body.classList.contains('peranan-js'),ada={};J.forEach(function(j){if(j.acaraId)ada[j.acaraId]=1;});
+  var belum=A.filter(function(a){return !ada[a.id]&&skLaluan(a)[0];});
+  var kej=dr.sukankej.filter(function(k){return k.tahun===_sk.thn;})[0];
+  var h='<div class="bx rs-sek" style="margin-bottom:16px;"><div class="bx-h"><h6>Jadual Kejohanan '+esc(_sk.thn)+(kej&&kej.tarikh?' · '+esc(fmtTgl(kej.tarikh)):'')+'</h6><div class="pk-row">'
+   +(boleh?'<button class="mini" onclick="bukaBorang(\'sukanjadual\',null,{tahun:\''+_sk.thn+'\',lokasi:\'-\',peringkat:\'-\'})"><i class="fa-solid fa-plus me-1"></i>Slot</button>':'')
+   +'<button class="mini" onclick="skCetakJadual()"'+(J.length?'':' disabled')+'><i class="fa-solid fa-print me-1"></i>Cetak</button></div></div>';
+  if(boleh&&belum.length)h+='<div class="banner" style="margin-bottom:10px;">'+belum.length+' acara belum dalam jadual.</div>'
+   +'<div class="pk-row" style="align-items:center;margin-bottom:12px;"><label style="font-size:12px;font-weight:800;">Mula <input id="skj-mula" type="time" class="form-control" style="width:120px;display:inline-block;" value="'+_skJ.mula+'"></label>'
+   +'<label style="font-size:12px;font-weight:800;">Rehat <input id="skj-rehat" type="time" class="form-control" style="width:120px;display:inline-block;" value="'+_skJ.rehat+'"></label>'
+   +'<label style="font-size:12px;font-weight:800;">Minit rehat <input id="skj-rmin" type="number" min="0" class="form-control" style="width:80px;display:inline-block;" value="'+_skJ.rehatMin+'"></label>'
+   +'<label class="pk-chip"><input id="skj-buka" type="checkbox"'+(_skJ.buka&&!J.length?' checked':'')+'> Tambah perbarisan, pembukaan & penutup</label>'
+   +'<button class="btn btn-info" onclick="skJanaJadual()"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Jana jadual '+belum.length+' acara</button></div>'
+   +'<p style="margin:-4px 0 12px;font-size:10.5px;font-weight:800;color:var(--sub);">Balapan berjalan satu demi satu (6 min individu, 10 min berganti-ganti). Padang serentak di Padang A (20 min). Sukaneka & tarik tali di Padang B. Ikut urutan dalam senarai acara.</p>';
+  if(!J.length){h+='<div class="kosong-box" style="padding:30px;text-align:center;font-weight:800;color:var(--sub);">Jadual belum dibina'+(boleh?'. Tekan "Jana jadual" atau "+ Slot".':'.')+'</div></div>';return h;}
+  var LOK=['BALAPAN','PADANG A','PADANG B'];
+  h+='<div style="overflow-x:auto;"><table class="rs-tbl" style="min-width:640px;"><thead><tr><th style="width:80px;">Masa</th><th>Acara / aktiviti</th><th>Lokasi</th><th>Peringkat</th>'+(boleh?'<th></th>':'')+'</tr></thead><tbody>'
+   +J.map(function(j){var umum=!j.lokasi||j.lokasi==='-';return '<tr style="'+(umum?'background:var(--inp,rgba(0,0,0,.04));':'')+'"><td><b>'+esc(j.masa)+'</b></td><td style="font-weight:'+(umum?900:700)+';">'+esc(j.aktiviti)+(j.catatan?'<br><small style="color:var(--sub);">'+esc(j.catatan)+'</small>':'')+'</td><td>'+(umum?'—':'<span style="font-size:11px;font-weight:900;">'+esc(j.lokasi)+'</span>')+'</td><td>'+(j.peringkat&&j.peringkat!=='-'?esc(j.peringkat):'')+'</td>'
+     +(boleh?'<td style="white-space:nowrap;"><button class="mini" onclick="bukaBorang(\'sukanjadual\',\''+j.id+'\')" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button> <button class="mini" onclick="skSiri([{mk:\'sukanjadual\',padam:\''+j.id+'\'}],paparSukan)" aria-label="Buang"><i class="fa-solid fa-xmark"></i></button></td>':'')+'</tr>';}).join('')+'</tbody></table></div>'
+   +'<p style="margin:8px 0 0;font-size:10.5px;font-weight:800;color:var(--sub);">'+J.length+' slot · '+LOK.map(function(l){return l+': '+J.filter(function(j){return j.lokasi===l;}).length;}).join(' · ')+(boleh?' · Tekan ✎ untuk tukar masa atau lokasi.':'')+'</p></div>';
+  return h;
+}
+function skJanaJadual(){
+  _skJ.mula=document.getElementById('skj-mula').value||'08:00';_skJ.rehat=document.getElementById('skj-rehat').value||'';_skJ.rehatMin=+document.getElementById('skj-rmin').value||0;_skJ.buka=document.getElementById('skj-buka').checked;
+  var J=skJadual(_sk.thn),ada={};J.forEach(function(j){if(j.acaraId)ada[j.acaraId]=1;});
+  var A=skAcara(_sk.thn).filter(function(a){return !ada[a.id]&&skLaluan(a)[0];});if(!A.length)return;
+  var t0=skMin(_skJ.mula),rh=_skJ.rehat?skMin(_skJ.rehat):9999,rm=_skJ.rehatMin;
+  // sambung selepas slot terakhir setiap lokasi jika jadual sudah ada
+  var jam={};['BALAPAN','PADANG A','PADANG B'].forEach(function(l){var x=J.filter(function(j){return j.lokasi===l;}).map(function(j){return skMin(j.masa);});jam[l]=x.length?Math.max.apply(null,x)+20:t0+(_skJ.buka?10:0);});
+  var out=[],rehatAda=J.some(function(j){return /REHAT/i.test(j.aktiviti);});
+  if(_skJ.buka&&!J.length){out.push({masa:skJam(t0-30),aktiviti:'PERHIMPUNAN & PERBARISAN RUMAH SUKAN',lokasi:'-',peringkat:'-'});out.push({masa:skJam(t0),aktiviti:'UPACARA PEMBUKAAN',lokasi:'-',peringkat:'-'});}
+  A.forEach(function(a){var L=skLaluan(a),l=L[0],d=L[1],m=jam[l];
+    if(m<rh&&m+d>rh&&rm){m=rh+rm;}else if(m>=rh&&m<rh+rm)m=rh+rm;
+    out.push({masa:skJam(m),aktiviti:skNamaAcara(a),acaraId:a.id,lokasi:l,peringkat:'AKHIR'});jam[l]=m+d;});
+  if(rm&&!rehatAda&&_skJ.rehat)out.push({masa:skJam(rh),aktiviti:'REHAT',lokasi:'-',peringkat:'-'});
+  var akhir=Math.max.apply(null,Object.keys(jam).map(function(k){return jam[k];}));
+  if(_skJ.buka&&!J.length)out.push({masa:skJam(akhir+10),aktiviti:'PENYAMPAIAN HADIAH & UPACARA PENUTUP',lokasi:'-',peringkat:'-'});
+  if(!confirm('Tambah '+out.length+' slot ke jadual '+_sk.thn+'? Semua slot boleh diubah kemudian.'))return;
+  skPukal('sukanjadual',out.map(function(o){o.tahun=_sk.thn;o.catatan='';o.acaraId=o.acaraId||'';return o;}),function(){toast('✅ Jadual dijana ('+out.length+' slot).','ok');paparSukan();});
+}
+function skCetakJadual(){
+  var thn=_sk.thn,J=skJadual(thn),kej=dr.sukankej.filter(function(k){return k.tahun===thn;})[0],td='border:1px solid #000;padding:5px 7px;font-size:10.5pt;';
+  var sub=[kej&&kej.tarikh?fmtTgl(kej.tarikh):'',kej&&kej.tempat||''].filter(Boolean).join(' · ');
+  var html=kepalaKertas('JADUAL '+(kej&&kej.nama||'KEJOHANAN OLAHRAGA TAHUNAN '+thn),sub||'KEJOHANAN OLAHRAGA TAHUNAN '+thn)
+   +'<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#d9e2f3;font-weight:bold;">'+['MASA','ACARA / AKTIVITI','LOKASI','PERINGKAT'].map(function(x){return '<th style="'+td+'">'+x+'</th>';}).join('')+'</tr></thead><tbody>'
+   +J.map(function(j){var umum=!j.lokasi||j.lokasi==='-';return '<tr style="'+(umum?'background:#f2f2f2;font-weight:bold;':'')+'"><td style="'+td+'text-align:center;width:70px;">'+esc(j.masa)+'</td><td style="'+td+'">'+esc(j.aktiviti)+(j.catatan?' <i>('+esc(j.catatan)+')</i>':'')+'</td><td style="'+td+'text-align:center;">'+(umum?'':esc(j.lokasi))+'</td><td style="'+td+'text-align:center;">'+(j.peringkat&&j.peringkat!=='-'?esc(j.peringkat):'')+'</td></tr>';}).join('')+'</tbody></table>';
+  paparKertas([html],'Jadual kejohanan '+thn);
 }
 // semakan had semasa pendaftaran (Fasa 1)
 function sktSemakHad(a,rumah,L){
