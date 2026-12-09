@@ -3077,13 +3077,44 @@ function posterKelas(){
    +'<h5 style="font-weight:900;letter-spacing:.06em;margin:0 0 4px">🖼️ POSTER KELAS</h5><p style="font-size:12px;color:var(--sub,#666);margin:0 0 14px">Jadual Bil, Nama, Rumah Sukan, Uniform, Kelab &amp; Sukan bagi setiap kelas. Setiap kelas bermula di muka baharu untuk ditampal di kelas.</p>'
    +'<label style="font-size:11px;font-weight:800">TAHUN</label><select id="pk-t" class="form-select mb-2"><option value="">SEMUA TAHUN</option>'+ts.map(function(t){return '<option>'+esc(t)+'</option>';}).join('')+'</select>'
    +'<label style="font-size:11px;font-weight:800">KELAS</label><select id="pk-k" class="form-select mb-3"></select>'
-   +'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-secondary" id="pk-x">Tutup</button><button class="btn btn-primary" id="pk-go">🖨️ Jana &amp; cetak</button></div></div>';
+   +'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-secondary" id="pk-x">Tutup</button><button class="btn btn-success" id="pk-xl">📊 Excel</button><button class="btn btn-primary" id="pk-go">🖨️ Cetak / PDF</button></div></div>';
   document.body.appendChild(d);
   function isiK(){var t=document.getElementById('pk-t').value,k={};ts.forEach(function(x){if(!t||x===t)Object.keys(T[x]).forEach(function(c){k[c]=1;});});
     document.getElementById('pk-k').innerHTML='<option value="">SEMUA KELAS</option>'+Object.keys(k).sort().map(function(c){return '<option>'+esc(c)+'</option>';}).join('');}
   isiK();document.getElementById('pk-t').onchange=isiK;
   document.getElementById('pk-x').onclick=function(){d.remove();};
+  document.getElementById('pk-xl').onclick=function(){posterKelasExcel(document.getElementById('pk-t').value,document.getElementById('pk-k').value);};
   document.getElementById('pk-go').onclick=function(){posterKelasCetak(document.getElementById('pk-t').value,document.getElementById('pk-k').value);d.remove();};
+}
+
+function posterKelasExcel(t,k){
+  var M=((dc&&dc.murid)||[]).filter(function(m){return (!t||String(m.tahun)===t)&&(!k||m.kelas===k);}),G={};
+  M.forEach(function(m){var key=m.tahun+'|'+m.kelas;(G[key]=G[key]||[]).push(m);});
+  var keys=Object.keys(G).sort();if(!keys.length)return alert('Tiada murid untuk pilihan ini.');
+  function jalan(){
+    var wb=new ExcelJS.Workbook(),thn=new Date().getFullYear(),dipakai={};
+    function hex(c){return 'FF'+String(c||'#6c6a61').replace('#','').toUpperCase();}
+    var H=[['BIL',6,'#191814'],['NAMA MURID',44,'#191814'],['RUMAH SUKAN',16,'#6c6a61'],['UNIT BERUNIFORM',24,'#c41230'],['KELAB & PERSATUAN',30,'#1d6fb8'],['SUKAN & PERMAINAN',24,'#1f9d55']];
+    keys.forEach(function(key){var p=key.split('|'),kl=String(p[1]).indexOf(p[0])===0?String(p[1]):p[0]+' '+p[1];
+      var nm=kl.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31),b=nm,i=2;while(dipakai[nm.toUpperCase()])nm=b.slice(0,28)+' ('+(i++)+')';dipakai[nm.toUpperCase()]=1;
+      var ws=wb.addWorksheet(nm,{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true},views:[{state:'frozen',ySplit:4}]});
+      ws.columns=H.map(function(h){return {width:h[1]};});
+      ws.mergeCells('A1:F1');ws.getCell('A1').value=(dc.namaSekolah||'SK KING EDWARD VII (1) TAIPING')+' · KOKURIKULUM '+thn;ws.getCell('A1').font={bold:true,size:10,color:{argb:'FF6C6A61'}};
+      ws.mergeCells('A2:F2');ws.getCell('A2').value='TAHUN '+kl+'  ·  '+G[key].length+' MURID';ws.getCell('A2').font={bold:true,size:20};ws.getRow(2).height=30;
+      var hr=ws.getRow(4);H.forEach(function(h,j){var c=hr.getCell(j+1);c.value=h[0];c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:hex(h[2])}};c.alignment={vertical:'middle',horizontal:j===0?'center':'left'};});hr.height=22;
+      var L=G[key].slice().sort(function(a,b){return String(a.nama).localeCompare(String(b.nama));});
+      L.forEach(function(m,i){function v(x){x=String(x||'').trim();return x&&x!=='-'?x:'—';}var r=String(m.rumah||'').trim().toUpperCase();
+        var row=ws.getRow(5+i);row.values=[i+1,m.nama,r||'—',v(m.uniform),v(m.kelab),v(m.sukan)];row.height=19;
+        for(var j=1;j<=6;j++){var c=row.getCell(j);c.font={bold:true,color:{argb:j>=4?hex(H[j-1][2]):'FF191814'}};c.alignment={vertical:'middle',horizontal:j===1?'center':'left'};
+          c.border={bottom:{style:'thin',color:{argb:'FFE2E0D8'}}};if(i%2)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF7F6F2'}};}
+        if(r&&RUMAH_WARNA[r]){var rc=row.getCell(3);rc.fill={type:'pattern',pattern:'solid',fgColor:{argb:hex(RUMAH_WARNA[r])}};rc.font={bold:true,color:{argb:'FFFFFFFF'}};rc.alignment={vertical:'middle',horizontal:'center'};}});
+    });
+    wb.xlsx.writeBuffer().then(function(buf){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      a.download='SENARAI KOKURIKULUM '+(k?(String(k).indexOf(t)===0||!t?k:t+' '+k):t?'TAHUN '+t:'SEMUA KELAS')+' '+thn+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},1000);
+      if(typeof toast==='function')toast('✅ Excel dimuat turun ('+keys.length+' tab kelas).','ok');}).catch(function(e){alert('Gagal jana Excel: '+e.message);});
+  }
+  if(window.ExcelJS)return jalan();
+  var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';sc.onload=jalan;sc.onerror=function(){alert('Gagal memuat alat Excel. Semak internet.');};document.head.appendChild(sc);
 }
 function posterKelasCetak(t,k){
   var M=((dc&&dc.murid)||[]).filter(function(m){return (!t||String(m.tahun)===t)&&(!k||m.kelas===k);}),G={};
