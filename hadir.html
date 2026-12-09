@@ -67,6 +67,8 @@ input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px}
 .mr small{color:var(--sub);font-weight:800;font-size:11px;display:block}
 .ring{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.ring div{flex:1;min-width:80px;background:var(--inp);border-radius:12px;padding:10px;text-align:center}.ring b{font-size:22px;display:block}.ring span{font-size:10px;font-weight:900;color:var(--sub);letter-spacing:.08em}
 textarea{min-height:90px;font-size:15px;text-transform:none}
+#b4 .hantar-bar{position:static;border-top:0;background:none;padding:6px 0 0;margin-top:18px}
+.ketnota{font-size:11px;font-weight:800;color:var(--ok);text-transform:none;letter-spacing:0;margin:6px 0 0}
 @media(max-width:560px){.sg{grid-template-columns:repeat(4,1fr)}.ug{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -94,8 +96,8 @@ textarea{min-height:90px;font-size:15px;text-transform:none}
   </div>
 
   <div class="bx" id="b4" hidden><h6>4 · Laporan aktiviti</h6>
-    <div id="modulCad"></div>
     <label class="l" for="ket">Keterangan aktiviti *</label><textarea id="ket" placeholder="Apa aktiviti perjumpaan hari ini?"></textarea>
+    <div id="modulCad"></div>
     <label class="l">Gambar aktiviti (sekurang-kurangnya 1, maks. 4)</label>
     <div class="drop" id="f-drop" tabindex="0">📷 Tekan untuk ambil / pilih gambar · atau tampal (Ctrl+V)</div>
     <input id="f-fail" type="file" accept="image/*" multiple hidden>
@@ -148,15 +150,20 @@ textarea{min-height:90px;font-size:15px;text-transform:none}
   function lukisSiri(){var h='';for(var n=1;n<=12;n++){var s=stat[n];h+='<button type="button" data-n="'+n+'" class="'+(s?'siap ':'')+(String(n)===siri?'on':'')+'">'+(s?'✓ ':'')+n+(s?'<small>'+esc(s.tarikh.slice(0,5))+'</small>':'')+'</button>';}$('siri').innerHTML=h;}
   $('siri').onclick=function(e){var b=e.target.closest('button');if(b)pilihSiri(b.dataset.n);};
   function pilihSiri(n){siri=n;lukisSiri();var s=stat[n];ahli().forEach(function(m){status[m[0]]='Hadir';});lukisMurid();
-    $('modulCad').innerHTML=modul[n]?'<div class="banner" style="background:var(--inp);color:var(--txt);border-color:var(--line)">📘 Modul perjumpaan ke-'+esc(n)+': <b>'+esc(modul[n])+'</b><br><button type="button" class="btn" style="margin-top:8px;min-height:40px" id="gunaModul">Guna sebagai keterangan</button></div>':'';
-    if($('gunaModul'))$('gunaModul').onclick=function(){$('ket').value=modul[siri];};
-    if(!s){if($('gantiBan').innerHTML){$('ket').value='';}$('gantiBan').innerHTML='';$('tarikh').value=hariIni();kekal=[];lukisGambar();return;}
+    ketModul();
+    if(!s){$('ket').value=modul[n]||'';ketModul();$('gantiBan').innerHTML='';$('tarikh').value=hariIni();kekal=[];lukisGambar();return;}
     $('gantiBan').innerHTML='<div class="banner">Perjumpaan ke-'+esc(n)+' sudah dilaporkan ('+esc(s.tarikh)+', '+s.hadir+'/'+s.jumlah+' hadir). Menghantar semula akan <b>menggantikan</b> laporan itu. Memuatkan laporan lama…</div>';
     post({tindakan:'hadirSesi',kategori:kat,unit:unit.unit,tahun:unit.tahun,siri:n}).then(function(r){if(!r||!r.success)return;
       ahli().forEach(function(m){if(r.status[m[0]])status[m[0]]=/^hadir$/i.test(r.status[m[0]])?'Hadir':'Tidak Hadir';});
       $('tarikh').value=isoDari(r.tarikh)||$('tarikh').value;if(r.ket)$('ket').value=r.ket;if(r.guru)$('f-guru').value=r.guru;kekal=r.link?r.link.split(' | '):[];lukisGambar();lukisMurid();
       $('gantiBan').innerHTML='<div class="banner">✏️ Anda sedang mengedit laporan perjumpaan ke-'+esc(n)+'. Tekan Hantar untuk menyimpan perubahan.</div>';});
   }
+  // cadangan modul 12 perjumpaan: diisi terus, guru boleh ubah atau taip lain
+  function ketModul(){var m=modul[siri]||'',v=$('ket').value.trim();
+    $('modulCad').innerHTML=!m?'':v===m?'<p class="ketnota">📘 Dicadangkan daripada modul perjumpaan ke-'+esc(siri)+'. Boleh diubah atau taip lain.</p>'
+      :'<p class="ketnota" style="color:var(--sub)">📘 Cadangan modul: '+esc(m)+' · <a href="#" id="gunaModul" style="color:var(--c1)">guna cadangan</a></p>';
+    if($('gunaModul'))$('gunaModul').onclick=function(e){e.preventDefault();$('ket').value=modul[siri];ketModul();};}
+  $('ket').addEventListener('input',ketModul);
   // ---------- 3. murid ----------
   function lukisMurid(){var L=ahli(),h=L.filter(function(m){return status[m[0]]==='Hadir';}).length;
     $('kira').innerHTML='<div><b>'+L.length+'</b><span>AHLI</span></div><div><b style="color:var(--ok)">'+h+'</b><span>HADIR</span></div><div><b style="color:var(--c1)">'+(L.length-h)+'</b><span>TIDAK HADIR</span></div><div><b>'+(L.length?Math.round(h/L.length*100):0)+'%</b><span>KEHADIRAN</span></div>';
