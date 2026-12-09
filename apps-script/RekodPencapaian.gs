@@ -49,7 +49,8 @@ function doGet(e) {
     if (sh && sh.getLastRow() > 1) {
       var d = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = d[0].map(function (x) { return _rS(x).toUpperCase(); });
       var cn = h.indexOf('NAMA MURID') >= 0 ? h.indexOf('NAMA MURID') : 3, ct = h.indexOf('TAHUN') >= 0 ? h.indexOf('TAHUN') : 1, ck = h.indexOf('KELAS') >= 0 ? h.indexOf('KELAS') : 2;
-      for (var i = 1; i < d.length; i++) { var n = _rS(d[i][cn]); if (n) out.push([n, _rS(d[i][ct]), _rS(d[i][ck])]); }
+      var ix = function (nm, def) { for (var q = 0; q < h.length; q++) if (h[q].indexOf(nm) >= 0) return q; return def; }, cu = ix('UNIFORM', 5), cl = ix('KELAB', 6), cs = ix('SUKAN', 7);
+      for (var i = 1; i < d.length; i++) { var n = _rS(d[i][cn]); if (n) out.push([n, _rS(d[i][ct]), _rS(d[i][ck]), _rS(d[i][cu]).toUpperCase(), _rS(d[i][cl]).toUpperCase(), _rS(d[i][cs]).toUpperCase()]); }
     }
     var gs = ss.getSheetByName('DATA MASTER - GURU'), guru = [];
     if (gs && gs.getLastRow() > 1) gs.getRange(2, 1, gs.getLastRow() - 1, 1).getValues().forEach(function (r) { var n = _rS(r[0]).toUpperCase(); if (n && guru.indexOf(n) < 0) guru.push(n); });
@@ -64,10 +65,12 @@ function doPost(e) {
     var req = JSON.parse(e.postData.contents || '{}'), ss = _rDB(), tz = _rTz(ss);
     if (req.tindakan === 'senarai') return _rJ(_rSenarai(ss, tz, req.rekod || []));
     if (req.tindakan === 'arkib') return _rJ(_rArkib(ss, tz));
+    if (req.tindakan === 'hadirStatus') return _rJ(_hStatus(ss, tz, req));
+    if (req.tindakan === 'hadirSesi') return _rJ(_hSesi(ss, tz, req));
     var cache = CacheService.getScriptCache(), n = +(cache.get('rp_jam') || 0);
     if (n >= 60) return _rJ({ success: false, error: 'Terlalu banyak penghantaran dalam masa sejam. Cuba lagi sebentar.' });
     if (!lock.tryLock(30000)) return _rJ({ success: false, error: 'Sistem sibuk. Cuba lagi sebentar.' });
-    var r = req.tindakan === 'edit' ? _rEdit(ss, tz, req) : _rHantar(ss, tz, req);
+    var r = req.tindakan === 'hadirHantar' ? _hHantar(ss, tz, req) : req.tindakan === 'edit' ? _rEdit(ss, tz, req) : _rHantar(ss, tz, req);
     if (r.success) cache.put('rp_jam', String(n + 1), 3600);
     return _rJ(r);
   } catch (x) { return _rJ({ success: false, error: String(x.message || x) }); }
@@ -172,4 +175,68 @@ function _rArkib(ss, tz) {
   var ms = function (t) { var m = String(t).match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + m[2] + m[1] : '0'; };
   var out = susun.map(function (k) { return g[k]; }).sort(function (a, b) { return ms(b.tarikh) < ms(a.tarikh) ? -1 : ms(b.tarikh) > ms(a.tarikh) ? 1 : 0; });
   return { success: true, rekod: out.slice(0, 1500) };
+}
+
+// ===================== KEHADIRAN PERJUMPAAN (hadir.html) =====================
+// Format sama seperti KokoSmart: DATA MASTER - KEHADIRAN
+// TARIKH, KATEGORI(uniform/kelab/sukan), NAMA UNIT, PERJUMPAAN KE, NAMA MURID, STATUS(Hadir/Tidak Hadir), TAHUN ALIRAN, LINK GAMBAR, KETERANGAN AKTIVITI, NAMA GURU
+// Unit beruniform dipecah ikut tahun (tahun = '4'); kelab & sukan satu kumpulan (tahun = '' → semua tahun).
+var HD_HEADER = ['TARIKH', 'KATEGORI', 'NAMA UNIT', 'PERJUMPAAN KE', 'NAMA MURID', 'STATUS', 'TAHUN ALIRAN', 'LINK GAMBAR', 'KETERANGAN AKTIVITI', 'NAMA GURU'];
+function _hSheet(ss) { return ss.getSheetByName('DATA MASTER - KEHADIRAN') || _rSheet(ss, 'DATA MASTER - KEHADIRAN', HD_HEADER); }
+function _hSama(r, kat, unit, tahun) {
+  return _rS(r[1]).toLowerCase() === _rS(kat).toLowerCase() && _rS(r[2]).toUpperCase() === _rS(unit).toUpperCase() && (!tahun || _rS(r[6]) === _rS(tahun));
+}
+function _hThn(tg) { var m = String(tg).match(/(\d{4})$/); return m ? m[1] : ''; }
+function _hStatus(ss, tz, q) {
+  var d = _hSheet(ss).getDataRange().getValues(), y = String(new Date().getFullYear()), siri = {};
+  for (var i = 1; i < d.length; i++) {
+    if (!_hSama(d[i], q.kategori, q.unit, q.tahun)) continue;
+    var tg = _rTgl(d[i][0], tz); if (_hThn(tg) !== y) continue;
+    var n = _rS(d[i][3]); if (!siri[n]) siri[n] = { tarikh: tg, hadir: 0, jumlah: 0 };
+    siri[n].jumlah++; if (/^hadir$/i.test(_rS(d[i][5]))) siri[n].hadir++;
+  }
+  var modul = {}, ms = ss.getSheetByName('KOKO - MODUL UNIT');
+  if (ms && ms.getLastRow() > 1) {
+    var md = ms.getDataRange().getValues(), h = md[0].map(function (x) { return _rS(x).toUpperCase(); }), iu = h.indexOf('UNIT'), ip = h.indexOf('PERJUMPAAN KE-'), ia = h.indexOf('AKTIVITI');
+    for (var k = 1; k < md.length; k++) if (_rS(md[k][iu]).toUpperCase() === _rS(q.unit).toUpperCase()) modul[_rS(md[k][ip])] = _rS(md[k][ia]);
+  }
+  return { success: true, siri: siri, modul: modul };
+}
+function _hSesi(ss, tz, q) {
+  var d = _hSheet(ss).getDataRange().getValues(), y = String(new Date().getFullYear()), o = { success: true, status: {}, tarikh: '', ket: '', guru: '', link: '' };
+  for (var i = 1; i < d.length; i++) {
+    if (!_hSama(d[i], q.kategori, q.unit, q.tahun) || _rS(d[i][3]) !== _rS(q.siri)) continue;
+    var tg = _rTgl(d[i][0], tz); if (_hThn(tg) !== y) continue;
+    o.tarikh = tg; o.status[_rS(d[i][4]).toUpperCase()] = _rS(d[i][5]); o.link = o.link || _rS(d[i][7]); o.ket = o.ket || _rS(d[i][8]); o.guru = o.guru || _rS(d[i][9]);
+  }
+  return o;
+}
+function _hHantar(ss, tz, req) {
+  var q = req.data || {}, kat = _rS(q.kategori).toLowerCase(), unit = _rS(q.unit).toUpperCase(), siri = _rS(q.siri), tg = _rTgl(q.tarikh, tz);
+  if (['uniform', 'kelab', 'sukan'].indexOf(kat) < 0 || !unit || !siri || !tg) throw new Error('Maklumat unit, perjumpaan dan tarikh tidak lengkap.');
+  if (!_rS(q.ket) || !_rS(q.guru)) throw new Error('Sila isi keterangan aktiviti dan nama guru.');
+  var murid = (req.murid || []).filter(function (m) { return _rS(m.nama); });
+  if (!murid.length) throw new Error('Tiada murid dalam senarai.');
+  var sh = _hSheet(ss), d = sh.getDataRange().getValues(), y = _hThn(tg), simpan = [d[0]], lama = '';
+  for (var i = 1; i < d.length; i++) {
+    if (_hSama(d[i], kat, unit, q.tahun) && _rS(d[i][3]) === siri && _hThn(_rTgl(d[i][0], tz)) === y) { lama = lama || _rS(d[i][7]); continue; }
+    simpan.push(d[i]);
+  }
+  var kekal = (req.gambarKekal || []).filter(function (u) { return lama.indexOf(u) >= 0; });
+  var baru = _rGambar(req.gambar, 'IMG_'), link = kekal.concat(baru).slice(0, 4).join(' | ');
+  var rows = murid.map(function (m) { return [tg, kat, unit, siri, _rS(m.nama).toUpperCase(), /^hadir$/i.test(m.status) ? 'Hadir' : 'Tidak Hadir', _rS(q.tahun) || _rS(m.tahun), link, _rS(q.ket), _rS(q.guru).toUpperCase()]; });
+  var lebar = Math.max(d[0].length, HD_HEADER.length);
+  var semua = simpan.concat(rows).map(function (r) { r = r.slice(0, lebar); while (r.length < lebar) r.push(''); return r; });
+  for (var k = 1; k < semua.length; k++) semua[k][0] = _rTgl(semua[k][0], tz);
+  if (simpan.length === d.length) {
+    var mula = sh.getLastRow() + 1; // tiada rekod lama: tambah di hujung sahaja
+    sh.getRange(mula, 1, rows.length, 1).setNumberFormat('@');
+    sh.getRange(mula, 1, rows.length, lebar).setValues(semua.slice(simpan.length));
+  } else {
+    sh.clearContents();
+    sh.getRange(1, 1, semua.length, 1).setNumberFormat('@');
+    sh.getRange(1, 1, semua.length, lebar).setValues(semua);
+  }
+  var h = rows.filter(function (r) { return r[5] === 'Hadir'; }).length;
+  return { success: true, tarikh: tg, hadir: h, jumlah: rows.length, urls: link ? link.split(' | ') : [], ganti: simpan.length !== d.length };
 }
