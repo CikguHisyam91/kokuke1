@@ -2123,7 +2123,7 @@ function senaraiGuruGabung(){
   var o={},L=[];function n(x){return String(x||'').replace(/\s+/g,' ').trim().toUpperCase();}
   (dc.guru||[]).forEach(function(g){var k=n(g.nama);if(!k)return;if(!o[k]){o[k]={nama:k,koko:true,portal:false,aktif:true};L.push(o[k]);}else o[k].koko=true;});
   if(_pt)(_pt.guru||[]).forEach(function(g){var k=n(g.nama);if(!k)return;var aktif=!/tidak|bersara|pindah/i.test(g.status||'');if(!o[k]){o[k]={nama:k,koko:false,portal:true,aktif:aktif,id:g.id};L.push(o[k]);}else{o[k].portal=true;o[k].aktif=aktif;o[k].id=g.id;}});
-  var T={};if(_pt)(_pt.jk||[]).forEach(function(j){j.ahli.forEach(function(a){(T[a.nama]=T[a.nama]||[]).push(a.jawatan+' '+j.nama);});});
+  var T={};if(_pt)ptJkAktif().forEach(function(j){j.ahli.forEach(function(a){(T[a.nama]=T[a.nama]||[]).push(a.jawatan+' '+j.nama);});});
   L.forEach(function(g){g.tugas=T[g.nama]||[];});
   return L.filter(function(g){return g.aktif||_guruTakAktif;}).sort(function(a,b){return (b.aktif?1:0)-(a.aktif?1:0)||a.nama.localeCompare(b.nama);});
 }
@@ -4998,12 +4998,12 @@ function sjTolak(id){
 function hPantas(){
   var z=document.getElementById('h-pantas');if(!z)return;
   if(window.kokoPeranan&&kokoPeranan()==='su')return suPantas(z);
-  var d=new Date(),L=takwimBulan(d.getFullYear(),d.getMonth()),kh=dc.kehadiran||[],hd=kh.filter(function(l){return /^hadir$/i.test(l.status);}).length;
+  var d=new Date(),L=takwimBulan(d.getFullYear(),d.getMonth()),y0=String(d.getFullYear()),kh=(dc.kehadiran||[]).filter(function(l){return tahunDari(l.tarikh)===y0;}),hd=kh.filter(function(l){return /^hadir$/i.test(l.status);}).length;
   var lap={};kh.forEach(function(l){lap[l.tarikh+'|'+l.namaUnit+'|'+l.perjumpaanKe]=1;});
-  var pc={};(dc.pencapaian||[]).forEach(function(p){pc[p.tarikh+'|'+p.pertandingan+'|'+p.pencapaian]=1;});
+  var pc={};(dc.pencapaian||[]).filter(function(p){return tahunDari(p.tarikh)===y0;}).forEach(function(p){pc[p.tarikh+'|'+p.pertandingan+'|'+p.pencapaian]=1;});
   var Q=[
    ['m-takwim','Takwim Kokurikulum','fa-calendar-days','#2f6fb3',L.length+' aktiviti '+BULAN_MY[d.getMonth()].toLowerCase()],
-   ['jkguru','Carta Organisasi JK','fa-people-roof','#7c3aed',_pt?(_pt.jk||[]).length+' JK · '+(_pt.guru||[]).length+' guru':'Dari Portal'],
+   ['jkguru','Carta Organisasi JK','fa-people-roof','#7c3aed',_pt?ptJkAktif().length+' JK · '+(_pt.guru||[]).length+' guru':'Dari Portal'],
    ['datamurid','Keahlian Murid','fa-users','#1f9d55',(dc.murid||[]).length+' murid · senarai unit'],
    ['statushadir','Kehadiran Perjumpaan','fa-clipboard-check','#0f8a8a',kh.length?Math.round(hd/kh.length*100)+'% hadir':'Belum ada rekod'],
    ['koleksiopr','Laporan Aktiviti (OPR)','fa-folder-open','#d9822b',Object.keys(lap).length+' laporan'],
@@ -5133,13 +5133,18 @@ function padamTakwimDua(id){
     hideLoad();gabungTakwim();simpanCacheRekod();toast('✅ Aktiviti dipadam.','ok');paparModul();
   }).withFailureHandler(function(e){hideLoad();alert('Ralat: '+e.message);}).padamTakwimPortal(id);
 }
+// JK Portal bagi tahun semasa sahaja (tahun kosong = kekal); jika tiada langsung, guna tahun terkini
+function ptJkAktif(){if(!_pt)return [];var J=(_pt.jk||[]).filter(function(j){return !/tidak aktif|batal|tamat/i.test(j.status||'');}),y=String(new Date().getFullYear());
+  var ada=J.filter(function(j){return /^\d{4}$/.test(String(j.tahun||''));});if(!ada.length)return J;
+  var ini=J.filter(function(j){return String(j.tahun)===y;});var t=ini.length?y:ada.map(function(j){return String(j.tahun);}).sort().pop();
+  return J.filter(function(j){var x=String(j.tahun||'');return !/^\d{4}$/.test(x)||x===t;});}
 function ptJk(id){return _pt?(_pt.jk||[]).filter(function(j){return j.id===id;})[0]:null;}
 function ptNamaSasaran(v){
   return String(v||'').split(';').map(function(x){x=x.trim();if(!x)return '';var j=ptJk(x);if(j)return j.nama;if(x==='*SEMUA')return 'Semua guru';if(x.charAt(0)==='*')return x.slice(1);if(x.charAt(0)==='#')return 'Semua JK '+x.slice(1);return x;}).filter(Boolean).join(', ');
 }
 function ptOpsyenSasaran(v){
   var L=[['*SEMUA','Semua guru']];Object.keys(PT_KAT).forEach(function(k){L.push(['#'+k,'Semua JK '+k]);});
-  (_pt&&_pt.jk||[]).forEach(function(j){L.push([j.id,j.nama]);});
+  ptJkAktif().forEach(function(j){L.push([j.id,j.nama]);});
   if(v&&!L.some(function(x){return x[0]===v;}))L.unshift([v,ptNamaSasaran(v)]);
   return L.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1])+'</option>';}).join('');
 }
@@ -5154,12 +5159,12 @@ function ptCariUnit(nama,kat){
 function ptKetua(j){var A=j.ahli||[];return (A.filter(function(a){return /^ketua|guru penasihat|^pengerusi|^pengurus/i.test(a.jawatan);})[0]||A[0]||{}).nama||'';}
 function ptUnitJk(){
   if(!_pt)return [];
-  return (_pt.jk||[]).filter(function(j){return PT_KAT[j.kategori];}).map(function(j){var k=PT_KAT[j.kategori];return {jk:j,kat:k,unit:ptCariUnit(j.nama,k),ketua:ptKetua(j)};});
+  return ptJkAktif().filter(function(j){return PT_KAT[j.kategori];}).map(function(j){var k=PT_KAT[j.kategori];return {jk:j,kat:k,unit:ptCariUnit(j.nama,k),ketua:ptKetua(j)};});
 }
 function paparJkGuru(){
   var z=document.getElementById('jk-zone');if(!z)return;
   if(!_pt){z.innerHTML='<div class="banner"><i class="fa-solid fa-link-slash me-1"></i>'+(_ptRalat?'Portal belum disambung: '+esc(_ptRalat)+'.':'Memuatkan data Portal…')+'</div>';return;}
-  var J=_pt.jk||[],kat=[];J.forEach(function(j){if(kat.indexOf(j.kategori)<0)kat.push(j.kategori);});
+  var J=ptJkAktif(),kat=[];J.forEach(function(j){if(kat.indexOf(j.kategori)<0)kat.push(j.kategori);});
   var q=_jkQ.q.trim().toUpperCase(),guruSet={};J.forEach(function(j){j.ahli.forEach(function(a){guruSet[a.nama]=1;});});
   var L=J.filter(function(j){return (!_jkQ.k||j.kategori===_jkQ.k)&&(!q||j.nama.toUpperCase().indexOf(q)>=0||j.ahli.some(function(a){return a.nama.indexOf(q)>=0;}));});
   var UJ={};ptUnitJk().forEach(function(u){UJ[u.jk.id]=u;});
@@ -5232,7 +5237,7 @@ function bukaCarta(id){
   el.classList.add('show');
 }
 function cetakCarta(id){
-  var J=id?[ptJk(id)].filter(Boolean):(_pt&&_pt.jk||[]).filter(function(j){return !_jkQ.k||j.kategori===_jkQ.k;});if(!J.length)return;
+  var J=id?[ptJk(id)].filter(Boolean):ptJkAktif().filter(function(j){return !_jkQ.k||j.kategori===_jkQ.k;});if(!J.length)return;
   var css='';try{[].forEach.call(document.styleSheets,function(ss){try{[].forEach.call(ss.cssRules,function(r){if(/^\.oc/.test(r.selectorText||''))css+=r.cssText;});}catch(e){}});}catch(e){}
   var hal=J.map(function(j){return '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>@page{size:A4 landscape;margin:8mm;}.hal{max-width:none!important;}'+css+'.oc-n{border-left-color:#bdb5ae;border-right-color:#bdb5ae;border-bottom-color:#bdb5ae;background:#fff;}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style>'
     +kepalaKertas('CARTA ORGANISASI '+j.nama.toUpperCase(),j.kategori+' · Sumber: Portal Pengurusan Sekolah')+'<div style="display:flex;justify-content:center;">'+ocHtml(j)+'</div>';});
@@ -5300,7 +5305,7 @@ function jkGuruSimpan(){
 
 function cetakJkGuru(id){
   if(!_pt)return alert('Data Portal belum dimuatkan.');
-  var td='border:1px solid #000;padding:4px 7px;font-size:10pt;',J=(_pt.jk||[]).filter(function(j){return id?j.id===id:(!_jkQ.k||j.kategori===_jkQ.k);});
+  var td='border:1px solid #000;padding:4px 7px;font-size:10pt;',J=ptJkAktif().filter(function(j){return id?j.id===id:(!_jkQ.k||j.kategori===_jkQ.k);});
   var h=kepalaKertas(id&&J[0]?J[0].nama.toUpperCase():'CARTA ORGANISASI JAWATANKUASA KOKURIKULUM GURU',id?'':'Sumber: Portal Pengurusan Sekolah · '+fmtTgl(hariIniIso()));
   J.forEach(function(j){
     h+=(id?'':'<h3>'+esc(j.nama.toUpperCase())+' <small style="font-weight:normal;">('+esc(j.kategori)+')</small></h3>')
